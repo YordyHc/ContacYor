@@ -1,0 +1,548 @@
+
+############################################################
+# LARAVEL + NEXT.JS MONOREPO
+# Root .gitignore
+############################################################
+
+
+############################################################
+# 1. ENVIRONMENT VARIABLES / SECRETS
+############################################################
+
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+**/.env
+**/.env.*
+**/.env.local
+**/.env.development.local
+**/.env.test.local
+**/.env.production.local
+**/.env.staging.local
+
+!.env.example
+!**/.env.example
+!**/.env.*.example
+
+# Secrets
+*.secret
+*.secrets
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+
+# Credentials
+credentials.json
+service-account.json
+serviceAccount.json
+secrets.json
+secrets.yaml
+secrets.yml
+
+
+############################################################
+# 2. LARAVEL - BACKEND
+############################################################
+
+# Dependencies
+/backend/vendor/
+/backend/node_modules/
+
+# Laravel environment
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
+
+# Laravel generated files
+/backend/bootstrap/cache/*.php
+!/backend/bootstrap/cache/.gitignore
+
+# Laravel storage
+/backend/storage/logs/*
+!/backend/storage/logs/.gitignore
+
+/backend/storage/framework/cache/*
+!/backend/storage/framework/cache/.gitignore
+
+/backend/storage/framework/sessions/*
+!/backend/storage/framework/sessions/.gitignore
+
+/backend/storage/framework/views/*
+!/backend/storage/framework/views/.gitignore
+
+/backend/storage/framework/testing/*
+!/backend/storage/framework/testing/.gitignore
+
+/backend/storage/app/private/*
+!/backend/storage/app/private/.gitignore
+
+/backend/storage/app/public/*
+!/backend/storage/app/public/.gitignore
+
+# Laravel logs
+/backend/storage/logs/*.log
+/backend/*.log
+
+# Laravel generated keys
+/backend/storage/*.key
+
+# Laravel compiled files
+/backend/public/hot
+/backend/public/build/
+/backend/public/storage
+
+# Laravel test results
+/backend/phpunit.xml.bak
+/backend/.phpunit.result.cache
+/backend/coverage/
+/backend/clover.xml
+/backend/junit.xml
+
+# Laravel Telescope / Debugbar
+/backend/storage/debugbar/
+/backend/storage/telescope/
+
+# Laravel backups
+/backend/storage/app/backup/
+/backend/storage/app/backups/
+
+# Laravel temporary files
+/backend/storage/*.tmp
+/backend/storage/*.temp
+
+
+############################################################
+# 3. NEXT.JS - FRONTEND
+############################################################
+
+# Dependencies
+/frontend/node_modules/
+/frontend/.pnp
+/frontend/.pnp.*
+
+# Next.js build
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+/frontend/dist/
+
+# Next.js cache
+/frontend/.next/cache/
+/frontend/.turbo/
+
+# Next.js generated files
+/frontend/next-env.d.ts
+
+# Vercel
+/frontend/.vercel/
+
+# Environment files
+/frontend/.env
+/frontend/.env.*
+!/frontend/.env.example
+!/frontend/.env.*.example
+
+# Logs
+/frontend/npm-debug.log*
+/frontend/yarn-debug.log*
+/frontend/yarn-error.log*
+/frontend/pnpm-debug.log*
+/frontend/lerna-debug.log*
+
+# TypeScript
+/frontend/*.tsbuildinfo
+
+# Testing
+/frontend/coverage/
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/blob-report/
+/frontend/.nyc_output/
+
+# Storybook
+/frontend/storybook-static/
+
+# Miscellaneous generated files
+/frontend/.eslintcache
+/frontend/.stylelintcache
+/frontend/.rpt2_cache/
+/frontend/.sass-cache/
+/frontend/.cache/
+
+
+############################################################
+# 4. NODE.JS / JAVASCRIPT GENERAL
+############################################################
+
+node_modules/
+bower_components/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+*.tsbuildinfo
+
+.npm/
+.eslintcache
+.stylelintcache
+.rpt2_cache/
+.sass-cache/
+
+# Package manager caches
+.npm-cache/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Bundlers
+.parcel-cache/
+.vite/
+.turbo/
+.webpack/
+
+# Build artifacts
+dist/
+build/
+out/
+coverage/
+
+
+############################################################
+# 5. PHP / COMPOSER GENERAL
+############################################################
+
+vendor/
+composer.phar
+
+# PHPUnit
+.phpunit.cache/
+.phpunit.result.cache
+
+# PHPStan
+.phpstan/
+phpstan.neon.tmp
+
+# Psalm
+.psalm/
+psalm.xml.tmp
+
+# PHP CodeSniffer
+.phpcs-cache
+
+# PHP CS Fixer
+.php-cs-fixer.cache
+
+# Infection
+.infection/
+
+# Rector
+.phpunit-watcher.yml
+
+# PHP logs
+*.php.log
+
+
+############################################################
+# 6. DATABASE / LOCAL DATA
+############################################################
+
+# SQLite databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Database dumps
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+
+# Database temporary files
+*.ibd
+*.frm
+*.MYD
+*.MYI
+*.ibdata
+*.log.*
+
+# Local database volumes
+/data/
+/database-data/
+/db-data/
+
+
+############################################################
+# 7. DOCKER / CONTAINERS
+############################################################
+
+# Local Docker overrides
+docker-compose.override.yml
+docker-compose.local.yml
+compose.override.yaml
+compose.override.yml
+
+# Docker volumes
+.docker-data/
+docker-data/
+.docker-volumes/
+
+# Container logs
+*.container.log
+
+
+############################################################
+# 8. IDE / EDITORS
+############################################################
+
+# Visual Studio Code
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+*.swp
+*.swo
+*.swn
+*.un~
+
+# Emacs
+*~
+\#*\#
+
+# Cursor
+.cursor/*
+!.cursor/rules/
+
+# Windsurf
+.windsurf/
+
+# Zed
+.zed/
+
+
+############################################################
+# 9. OPERATING SYSTEM
+############################################################
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.VolumeIcon.icns
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.directory
+.Trash-*
+.nfs*
+
+
+############################################################
+# 10. LOGS / TEMPORARY FILES
+############################################################
+
+*.log
+logs/
+log/
+
+tmp/
+temp/
+.temp/
+.cache/
+
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.swp
+*.swo
+
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+
+############################################################
+# 11. TESTING / QUALITY / COVERAGE
+############################################################
+
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+cypress/videos/
+cypress/screenshots/
+
+.phpunit.cache/
+.phpunit.result.cache
+
+.phpstan/
+.psalm/
+
+
+############################################################
+# 12. CLOUD / DEPLOYMENT / CI
+############################################################
+
+# Vercel
+.vercel/
+
+# Netlify
+.netlify/
+
+# Serverless
+.serverless/
+
+# SST
+.sst/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Pulumi
+.Pulumi/
+
+# Deployment credentials
+.deploy/
+.deploy-credentials
+deployment-secrets/
+
+
+############################################################
+# 13. GENERATED DOCUMENTATION / REPORTS
+############################################################
+
+*.coverage
+coverage.xml
+clover.xml
+junit.xml
+report.html
+report.xml
+
+# Generated API documentation
+/api-docs-generated/
+/docs-generated/
+
+
+############################################################
+# 14. MEDIA / LARGE TEMPORARY FILES
+############################################################
+
+# Temporary uploads
+uploads/tmp/
+uploads/temp/
+public/uploads/tmp/
+public/uploads/temp/
+
+# Temporary media processing
+*.part
+*.partial
+*.crdownload
+*.download
+
+# Temporary archives
+*.tar
+*.tar.gz
+*.zip.tmp
+
+
+############################################################
+# 15. SECURITY / CERTIFICATES
+############################################################
+
+# Private keys
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+
+# SSH
+.ssh/
+
+# SSL private material
+*.csr
+*.p8
+*.p7b
+*.p7c
+
+# Cloud credentials
+.aws/credentials
+.gcloud/
+.azure/
+
+
+############################################################
+# 16. AI CODING TOOLS / LOCAL CONFIGURATION
+############################################################
+
+# Local agent state
+.claude/settings.local.json
+.cursor/mcp.json
+.mcp.json
+
+# Local AI tool caches
+.ai-cache/
+.agent-cache/
+.codex-cache/
+
+
+############################################################
+# 17. ROOT GENERATED ARTIFACTS
+############################################################
+
+*.pid
+*.seed
+*.pid.lock
+
+*.stackdump
+*.core
+
+.npmrc.local
+.pnpm-debug.log
+
+# Local environment overrides
+.envrc.local
+.overmind.env
+
+# Backup files
+*.backup
+*.backup.*
+*.bak.*
