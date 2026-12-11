@@ -7,7 +7,7 @@ El repositorio contiene dos aplicaciones independientes; no hay un workspace ra�
 - `backend/`: aplicación PHP con Laravel 13.46.0 (resuelto en `composer.lock`), requiere PHP `^8.3`.
 - `frontend/`: aplicación Next.js 16.5.1 con React 19.3.1 y TypeScript `^5`.
 
-Cada aplicación tiene sus propios manifiestos y comandos. El backend registra rutas web, API, consola y health check en `backend/bootstrap/app.php`. Su ruta web `/` muestra la vista Blade `welcome`; la API actual solo define `GET /api/user`, protegido por `auth:sanctum`.
+Cada aplicación tiene sus propios manifiestos y comandos. El backend usa PostgreSQL como base de datos de la aplicación; su esquema se define mediante migraciones Laravel en `backend/database/migrations/`. El backend registra rutas web, API, consola y health check en `backend/bootstrap/app.php`. Su ruta web `/` muestra la vista Blade `welcome`; la API actual solo define `GET /api/user`, protegido por `auth:sanctum`.
 
 El frontend usa el App Router de Next.js (`frontend/app/`). Hoy, la única página no vacía es la página inicial de ejemplo de Create Next App. Las carpetas `core/`, `features/`, `layouts/` y `shared/` y sus archivos JavaScript/JSX están presentes como espacios iniciales, pero están vacíos; no constituyen todavía capas ni funcionalidades implementadas.
 
@@ -19,11 +19,16 @@ Al añadir una integración, verificar primero la configuración y el código vi
 
 ## Reglas para cambios
 
-- Antes de modificar una funcionalidad, inspeccionar sus rutas, consumidores y pruebas en la aplicación correspondiente. Distinguir el código existente del scaffolding vacío.
+- Antes de modificar una funcionalidad, inspeccionar sus rutas y consumidores en la aplicación correspondiente. Distinguir el código existente del scaffolding vacío.
 - No inferir funcionalidades a partir de nombres de carpetas o archivos vacíos.
-- Mantener cambios acotados a la aplicación involucrada y sus pruebas/documentación directamente relacionadas.
+- Mantener cambios acotados a la aplicación involucrada y su documentación directamente relacionada.
 - No añadir dependencias, endpoints o patrones de arquitectura sin necesidad comprobada.
 - Consultar `backend/AGENTS.md` para cambios Laravel y `frontend/AGENTS.md` para cambios Next.js.
+
+## Política sobre pruebas
+
+- No ejecutar comandos de pruebas en `backend/` ni en `frontend/`.
+- No crear, modificar ni generar pruebas, archivos de prueba, configuración de pruebas ni artefactos o informes de pruebas para ninguna de las aplicaciones.
 
 ## Mantenimiento de documentación e instrucciones
 

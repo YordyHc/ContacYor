@@ -25,10 +25,8 @@ La API Laravel vive en `../backend`; hoy el frontend no la consume. `app/core/co
 
 El backend tiene Sanctum instalado y `GET /api/user` requiere `auth:sanctum`, pero no ofrece actualmente endpoints de login/emisión de tokens y su modelo `User` no usa `HasApiTokens`. No asumir que existe un flujo con cookies o bearer token. Antes de implementar consumo de API, verificar el contrato backend y acordar autenticación, manejo de errores y configuración de origen/URL; coordinar cualquier cambio de contrato con `../backend/AGENTS.md`.
 
-## Comandos y verificación
+## Comandos
 
 - `npm run dev`: servidor de desarrollo.
 - `npm run build`: compilación de producción.
 - `npm run lint`: ESLint.
-
-Valida con el comando más acotado que cubra el cambio; ejecuta `npm run build` para cambios que afecten compilación, rutas o tipos. Añade pruebas solo cuando el proyecto incorpore un runner de pruebas y siguiendo su configuración existente.
