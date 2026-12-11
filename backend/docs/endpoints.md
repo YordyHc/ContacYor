@@ -342,9 +342,11 @@ Ejemplo de error de validacion:
 
 ```json
 {
-  "message": "The dni field is required.",
+  "message": "El DNI es obligatorio.",
   "errors": {
-    "dni": ["The dni field is required."]
+    "dni": ["El DNI es obligatorio."]
   }
 }
 ```
+
+Las excepciones inesperadas durante una operación de base de datos se responden con el error JSON estándar de Laravel; las transacciones revierten automáticamente los cambios cuando ocurre una excepción.
