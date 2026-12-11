@@ -20,6 +20,8 @@ return [
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
+    'token_cookie' => env('AUTH_TOKEN_COOKIE', 'contacyor_auth'),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Guards

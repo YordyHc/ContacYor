@@ -11,7 +11,6 @@ El backend está en una etapa inicial: existen los modelos `User`, `Contact`, `C
 
 ## Organización y convenciones observadas
 
-- `routes/web.php`: no existe; el backend no expone paginas web.
 - `routes/api.php`: rutas API; actualmente solo `GET /user`, que requiere `auth:sanctum`.
 - `bootstrap/app.php`: registra rutas API/consola y `/up`; las excepciones para rutas `api/*` se devuelven como JSON.
 - `app/Models/User.php`: modelo Eloquent autenticable, con `HasFactory` y `Notifiable`, asignación masiva mediante el atributo `#[Fillable]`, ocultación mediante `#[Hidden]` y contraseña con cast `hashed`.
@@ -26,6 +25,11 @@ Sigue el estilo Laravel/PHP ya presente y PSR-4 (`App\\` → `app/`, `Tests\\` �
 
 ## Autenticación e integración
 
-Sanctum está instalado (`laravel/sanctum`), `config/sanctum.php` contiene configuración estatal local y existe la migración `personal_access_tokens`. El guard predeterminado de `config/auth.php` es `web` con sesiones. La ruta `GET /api/user` está protegida con `auth:sanctum`.
+Sanctum está instalado (`laravel/sanctum`) y existe la migración `personal_access_tokens`. `POST /api/login` valida credenciales de usuarios existentes, crea un token Sanctum sin expiración y lo entrega únicamente en una cookie `HttpOnly`; `POST /api/logout` revoca el token actual y borra la cookie. `GET /api/user` requiere `auth:sanctum` y acepta la cookie o un bearer token. La cookie persistente se renueva en solicitudes autenticadas; el navegador puede aplicar sus propios límites o eliminar cookies. Las solicitudes mutables del navegador verifican `Origin` contra `SANCTUM_STATEFUL_DOMAINS`.
 
-No hay actualmente rutas de login/logout ni emisión de tokens; `User` no incorpora `HasApiTokens`. Por tanto, no afirmar que la autenticación por token o SPA esté completa ni cambiar al frontend para usar un flujo supuesto. Antes de diseñar endpoints, revisar conjuntamente el frontend y acordar el contrato. No exponer tokens ni datos de credenciales en respuestas o registros.
+El frontend debe enviar credenciales de cookie en solicitudes a la API y consultar `GET /api/user` al iniciar para recuperar el usuario. No guardar la credencial en Zustand ni exponer el token en respuestas o registros. Al ampliar la integración, configurar y verificar los dominios stateful, CORS y protección CSRF según los dominios reales de frontend y backend.
+
+## Política sobre pruebas
+
+- No ejecutar comandos de pruebas.
+- No crear, modificar ni generar pruebas, archivos de prueba, configuración de pruebas ni artefactos o informes de pruebas.
