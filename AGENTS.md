@@ -9,11 +9,11 @@ El repositorio contiene dos aplicaciones independientes; no hay un workspace ra�
 
 Cada aplicación tiene sus propios manifiestos y comandos. El backend usa PostgreSQL como base de datos de la aplicación; su esquema se define mediante migraciones Laravel en `backend/database/migrations/`. El backend registra rutas API, consola y health check en `backend/bootstrap/app.php`; la API incluye autenticación Sanctum y operaciones de contactos.
 
-El frontend usa el App Router de Next.js (`frontend/src/app/`) y TanStack Query para consultas; sus hooks y servicios están definidos, pero todavía no se consumen desde componentes.
+El frontend usa el App Router de Next.js (`frontend/src/app/`) y TanStack Query, disponible globalmente mediante `QueryProvider`. El formulario de autenticación ya consume la mutación `useLogin`; los hooks y servicios de contactos siguen sin conectarse a componentes.
 
 ## Comunicación y autenticación entre aplicaciones
 
-Sanctum está instalado en Laravel y existe la migración de `personal_access_tokens`. `POST /api/login` emite una cookie `HttpOnly`; `POST /api/logout` la revoca y `GET /api/user` consulta la sesión. Las rutas de contactos requieren autenticación. El frontend configura la base de API mediante `NEXT_PUBLIC_API_URL`, Axios envía credenciales de cookie y TanStack Query gestiona las consultas de contactos. Los servicios/hooks todavía no están conectados a componentes. Coordinar la configuración de CORS y dominios stateful para los orígenes reales.
+Sanctum está instalado en Laravel y existe la migración de `personal_access_tokens`. `POST /api/login` emite una cookie `HttpOnly`; `POST /api/logout` la revoca y `GET /api/user` consulta la sesión. Las rutas de contactos requieren autenticación. El frontend configura la base de API mediante `NEXT_PUBLIC_API_URL`, Axios envía credenciales de cookie y TanStack Query gestiona la sesión de autenticación. Los servicios/hooks de contactos todavía no están conectados a componentes. CORS permite `http://localhost:3000` para desarrollo; coordinar CORS y dominios stateful para cualquier origen adicional.
 
 Al añadir una integración, verificar primero la configuración y el código vigentes en ambas aplicaciones y actualizar sus instrucciones específicas. Mantener las responsabilidades separadas: la lógica de API y persistencia pertenece al backend; la interfaz y navegación, al frontend. No introducir una capa compartida sin una solicitud y diseño explícitos.
 
