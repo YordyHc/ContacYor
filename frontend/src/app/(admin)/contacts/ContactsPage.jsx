@@ -1,4 +1,3 @@
- 
 export default function ContactsPage() {
-  return null;
+  return <h1>Contacts</h1>;
 }

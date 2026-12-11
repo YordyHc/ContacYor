@@ -15,6 +15,7 @@ export function useCurrentUser() {
   return useQuery({
     queryKey: authKeys.currentUser(),
     queryFn: getCurrentUser,
+    retry: false,
   });
 }
 
