@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Contact;
 
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreContactRequest extends FormRequest
@@ -29,9 +30,22 @@ class StoreContactRequest extends FormRequest
             'emails.*.email' => ['required', 'email', 'max:255', 'distinct:ignore_case'],
             'emails.*.label' => ['sometimes', 'nullable', 'string', 'max:30'],
             'emails.*.is_primary' => ['sometimes', 'boolean'],
-            'types' => ['sometimes', 'array'],
+            'types' => ['required', 'array', 'min:1'],
             'types.*' => ['required', 'integer', 'distinct', 'exists:contact_types,id'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $data = $this->all();
+            $phones = $data['phones'] ?? [];
+            $emails = $data['emails'] ?? [];
+
+            if ((! is_array($phones) || $phones === []) && (! is_array($emails) || $emails === [])) {
+                $validator->errors()->add('phones', 'Debe proporcionar al menos un teléfono o un correo electrónico.');
+            }
+        });
     }
 
     public function messages(): array
@@ -71,6 +85,8 @@ class StoreContactRequest extends FormRequest
             'emails.*.label.max' => 'La etiqueta del correo electrónico no puede superar los 30 caracteres.',
             'emails.*.is_primary.boolean' => 'El indicador de correo principal debe ser un valor booleano.',
             'types.array' => 'Los tipos de contacto deben enviarse en una lista.',
+            'types.required' => 'Debe seleccionar al menos un tipo de contacto.',
+            'types.min' => 'Debe seleccionar al menos un tipo de contacto.',
             'types.*.required' => 'Cada tipo de contacto es obligatorio.',
             'types.*.integer' => 'El ID del tipo de contacto debe ser un número entero.',
             'types.*.distinct' => 'No se puede repetir un tipo de contacto.',

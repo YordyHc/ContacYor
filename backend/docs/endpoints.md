@@ -253,9 +253,8 @@ Restricciones:
 - `last_name`: obligatorio, texto, maximo 150 caracteres.
 - `photo_path`: opcional, texto nullable, maximo 255 caracteres.
 - `is_active`: opcional, booleano.
-- `phones`: arreglo opcional. Cada telefono requiere `phone`; `label` es nullable y `is_primary` es booleano.
-- `emails`: arreglo opcional. Cada correo debe ser valido.
-- `types`: arreglo opcional de IDs existentes en `contact_types`.
+- `phones` y `emails`: debe enviarse al menos un telefono o un correo; cada telefono requiere `phone` y cada correo debe ser valido.
+- `types`: obligatorio, arreglo con al menos un ID existente en `contact_types`.
 
 ### PATCH /api/contacts/{id}
 
@@ -283,12 +282,12 @@ curl -i -X PATCH http://127.0.0.1:8000/api/contacts/1 \
   -H "Content-Type: application/json" \
   -H "Origin: http://localhost:3000" \
   -b cookies.txt \
-  -d '{"first_name":"Ana Maria","phones":[],"emails":[],"types":[]}'
+  -d '{"first_name":"Ana Maria","phones":[],"types":[2]}'
 ```
 
 Respuesta `200`: el contacto actualizado con sus relaciones.
 
-Enviar `phones`, `emails` o `types` reemplaza por completo la relacion correspondiente. Un arreglo vacio elimina todas sus asignaciones.
+Enviar `phones`, `emails` o `types` reemplaza por completo la relacion correspondiente. Un arreglo vacio elimina todas sus asignaciones, pero el contacto debe conservar al menos un telefono o correo y un tipo. Enviar `types` como arreglo vacio no es valido.
 
 Las reglas son iguales a las de creacion para los campos enviados. Los campos marcados como `sometimes` pueden omitirse.
 

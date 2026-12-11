@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Contact;
 
+use App\Models\Contact;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,9 +38,35 @@ class UpdateContactRequest extends FormRequest
             'emails.*.email' => ['required', 'email', 'max:255', 'distinct:ignore_case'],
             'emails.*.label' => ['sometimes', 'nullable', 'string', 'max:30'],
             'emails.*.is_primary' => ['sometimes', 'boolean'],
-            'types' => ['sometimes', 'array'],
+            'types' => ['sometimes', 'array', 'min:1'],
             'types.*' => ['required', 'integer', 'distinct', 'exists:contact_types,id'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $data = $this->all();
+
+            if (! array_key_exists('phones', $data) && ! array_key_exists('emails', $data)) {
+                return;
+            }
+
+            $contact = Contact::query()
+                ->withCount(['phones', 'emails'])
+                ->findOrFail((int) $this->route('id'));
+
+            $phoneCount = array_key_exists('phones', $data)
+                ? (is_array($data['phones']) ? count($data['phones']) : 0)
+                : $contact->phones_count;
+            $emailCount = array_key_exists('emails', $data)
+                ? (is_array($data['emails']) ? count($data['emails']) : 0)
+                : $contact->emails_count;
+
+            if ($phoneCount === 0 && $emailCount === 0) {
+                $validator->errors()->add('phones', 'El contacto debe conservar al menos un teléfono o un correo electrónico.');
+            }
+        });
     }
 
     public function messages(): array
@@ -78,6 +106,7 @@ class UpdateContactRequest extends FormRequest
             'emails.*.label.max' => 'La etiqueta del correo electrónico no puede superar los 30 caracteres.',
             'emails.*.is_primary.boolean' => 'El indicador de correo principal debe ser un valor booleano.',
             'types.array' => 'Los tipos de contacto deben enviarse en una lista.',
+            'types.min' => 'Debe conservar al menos un tipo de contacto.',
             'types.*.required' => 'Cada tipo de contacto es obligatorio.',
             'types.*.integer' => 'El ID del tipo de contacto debe ser un número entero.',
             'types.*.distinct' => 'No se puede repetir un tipo de contacto.',
