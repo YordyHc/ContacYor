@@ -1,0 +1,350 @@
+# API de ContacYor
+
+Este documento describe los endpoints registrados actualmente en `routes/api.php`.
+
+## Base URL
+
+```text
+http://127.0.0.1:8000
+```
+
+Inicia el servidor desde `backend/`:
+
+```bash
+php artisan serve
+```
+
+Todas las rutas comienzan con `/api`.
+
+## Usuarios sembrados para desarrollo
+
+Al ejecutar `DatabaseSeeder`, las credenciales disponibles son las configuradas mediante `SEED_USER_EMAIL` y `SEED_USER_PASSWORD`; en el entorno actual son `admin@example.com` y `123456`.
+
+No uses estas credenciales en produccion.
+
+## Autenticacion
+
+La API acepta una cookie `HttpOnly` llamada `contacyor_auth` o un token Sanctum enviado como `Authorization: Bearer <token>`.
+
+El endpoint `POST /api/login` entrega el token solo mediante la cookie. El cuerpo no incluye el token. Las solicitudes mutables desde un navegador deben enviar el encabezado `Origin`; el origen debe aparecer en `SANCTUM_STATEFUL_DOMAINS`.
+
+### POST /api/login
+
+Body:
+
+```json
+{
+  "email": "admin@example.com",
+  "password": "123456"
+}
+```
+
+Ejemplo con cookie:
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/login \
+  -H "Content-Type: application/json" \
+  -H "Origin: http://localhost:3000" \
+  -d '{"email":"admin@example.com","password":"123456"}' \
+  -c cookies.txt
+```
+
+Respuesta `200`:
+
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "yordy",
+    "email": "admin@example.com",
+    "email_verified_at": null
+  }
+}
+```
+
+Respuestas posibles:
+
+- `422`: faltan campos o el formato de email no es valido.
+- `401`: las credenciales no son validas.
+- `403`: el encabezado `Origin` no esta permitido.
+- `429`: se supero el limite de intentos.
+
+### GET /api/user
+
+Requiere autenticacion.
+
+```bash
+curl -i http://127.0.0.1:8000/api/user \
+  -b cookies.txt
+```
+
+Respuesta `200`: objeto del usuario autenticado.
+
+### POST /api/logout
+
+Requiere autenticacion. Revoca el token actual y elimina la cookie.
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/logout \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt \
+  -c cookies.txt
+```
+
+Respuesta `200`:
+
+```json
+{
+  "message": "Sesion cerrada correctamente."
+}
+```
+
+## Contactos
+
+Todas las rutas de contactos requieren autenticacion.
+
+### Forma de un contacto
+
+```json
+{
+  "id": 1,
+  "dni": "12345678",
+  "first_name": "Ana",
+  "last_name": "Perez",
+  "photo_path": null,
+  "is_active": true,
+  "phones": [
+    {
+      "id": 1,
+      "phone": "999111222",
+      "label": "Movil",
+      "is_primary": true
+    }
+  ],
+  "emails": [
+    {
+      "id": 1,
+      "email": "ana@example.com",
+      "label": "Personal",
+      "is_primary": true
+    }
+  ],
+  "types": [
+    {
+      "id": 1,
+      "name": "Cliente",
+      "description": "Contacto cliente"
+    }
+  ]
+}
+```
+
+Los arreglos `phones`, `emails` y `types` solo aparecen en respuestas cuyo recurso cargo esas relaciones. Las operaciones de crear, mostrar y actualizar cargan las relaciones.
+
+### GET /api/contacts
+
+Lista contactos activos por defecto.
+
+Parametros opcionales:
+
+| Parametro | Tipo | Restricciones |
+|---|---|---|
+| `dni` | string | Maximo 8 caracteres; coincidencia parcial |
+| `first_name` | string | Maximo 100 caracteres; coincidencia parcial |
+| `last_name` | string | Maximo 150 caracteres; coincidencia parcial |
+| `is_active` | boolean | `true`/`false`, `1`/`0`, `on`/`off` |
+| `per_page` | integer | Entre 1 y 100; 15 por defecto |
+| `page` | integer | Mayor o igual a 1 |
+
+Ejemplo:
+
+```bash
+curl -i "http://127.0.0.1:8000/api/contacts?is_active=true&per_page=20&page=1" \
+  -b cookies.txt
+```
+
+Respuesta `200`: coleccion paginada de Laravel:
+
+```json
+{
+  "data": [],
+  "links": {
+    "first": "http://127.0.0.1:8000/api/contacts?page=1",
+    "last": "http://127.0.0.1:8000/api/contacts?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": null,
+    "last_page": 1,
+    "per_page": 20,
+    "to": null,
+    "total": 0
+  }
+}
+```
+
+Para listar inactivos:
+
+```bash
+curl -i "http://127.0.0.1:8000/api/contacts?is_active=0" \
+  -b cookies.txt
+```
+
+### GET /api/contacts/{id}
+
+Devuelve el detalle de un contacto activo o inactivo. Los contactos eliminados logicamente no se exponen.
+
+```bash
+curl -i http://127.0.0.1:8000/api/contacts/1 \
+  -b cookies.txt
+```
+
+Respuesta `200`: un objeto de contacto.
+
+### POST /api/contacts
+
+El usuario autenticado se registra en `created_by`; no envies este campo.
+
+Body:
+
+```json
+{
+  "dni": "12345678",
+  "first_name": "Ana",
+  "last_name": "Perez",
+  "photo_path": null,
+  "is_active": true,
+  "phones": [
+    {
+      "phone": "999111222",
+      "label": "Movil",
+      "is_primary": true
+    }
+  ],
+  "emails": [
+    {
+      "email": "ana@example.com",
+      "label": "Personal",
+      "is_primary": true
+    }
+  ],
+  "types": [1]
+}
+```
+
+Ejemplo:
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/contacts \
+  -H "Content-Type: application/json" \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt \
+  -d '{"dni":"12345678","first_name":"Ana","last_name":"Perez","phones":[{"phone":"999111222","label":"Movil","is_primary":true}],"emails":[{"email":"ana@example.com","label":"Personal","is_primary":true}],"types":[1]}'
+```
+
+Respuesta `201`: el contacto creado con sus relaciones.
+
+Restricciones:
+
+- `dni`: obligatorio, exactamente 8 digitos y unico.
+- `first_name`: obligatorio, texto, maximo 100 caracteres.
+- `last_name`: obligatorio, texto, maximo 150 caracteres.
+- `photo_path`: opcional, texto nullable, maximo 255 caracteres.
+- `is_active`: opcional, booleano.
+- `phones`: arreglo opcional. Cada telefono requiere `phone`; `label` es nullable y `is_primary` es booleano.
+- `emails`: arreglo opcional. Cada correo debe ser valido.
+- `types`: arreglo opcional de IDs existentes en `contact_types`.
+
+### PATCH /api/contacts/{id}
+
+Actualiza solo los campos enviados.
+
+```json
+{
+  "first_name": "Ana Maria",
+  "phones": [
+    {
+      "phone": "988222111",
+      "label": "Trabajo",
+      "is_primary": true
+    }
+  ],
+  "emails": [],
+  "types": [2]
+}
+```
+
+Ejemplo:
+
+```bash
+curl -i -X PATCH http://127.0.0.1:8000/api/contacts/1 \
+  -H "Content-Type: application/json" \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt \
+  -d '{"first_name":"Ana Maria","phones":[],"emails":[],"types":[]}'
+```
+
+Respuesta `200`: el contacto actualizado con sus relaciones.
+
+Enviar `phones`, `emails` o `types` reemplaza por completo la relacion correspondiente. Un arreglo vacio elimina todas sus asignaciones.
+
+Las reglas son iguales a las de creacion para los campos enviados. Los campos marcados como `sometimes` pueden omitirse.
+
+### PATCH /api/contacts/{id}/activate
+
+Reactiva un contacto estableciendo `is_active=true`.
+
+```bash
+curl -i -X PATCH http://127.0.0.1:8000/api/contacts/1/activate \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt
+```
+
+Respuesta `200`: el contacto actualizado con sus relaciones.
+
+### DELETE /api/contacts/{id}
+
+Desactiva un contacto estableciendo `is_active=false`; no lo elimina fisicamente.
+
+```bash
+curl -i -X DELETE http://127.0.0.1:8000/api/contacts/1 \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt
+```
+
+Respuesta `200`: el contacto actualizado con `is_active=false`.
+
+### DELETE /api/contacts/{id}/permanent
+
+Elimina definitivamente el contacto, sus telefonos, correos y asignaciones de tipos.
+
+```bash
+curl -i -X DELETE http://127.0.0.1:8000/api/contacts/1/permanent \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt
+```
+
+Respuesta `204`, sin cuerpo.
+
+## Respuestas de error comunes
+
+| Estado | Situacion |
+|---|---|
+| `401` | Falta autenticacion, cookie invalida o token bearer invalido |
+| `403` | El origen mutable no esta permitido |
+| `422` | Validacion fallida; Laravel devuelve `message` y `errors` |
+| `404` | Contacto no encontrado |
+| `429` | Limite de intentos excedido en login |
+
+Ejemplo de error de validacion:
+
+```json
+{
+  "message": "The dni field is required.",
+  "errors": {
+    "dni": ["The dni field is required."]
+  }
+}
+```
