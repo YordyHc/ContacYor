@@ -61,6 +61,13 @@ class ContactController extends Controller
         return ContactResource::make($contact)->response();
     }
 
+    public function activate(int $id, ContactService $contactService): JsonResponse
+    {
+        $contact = $contactService->activate($id);
+
+        return ContactResource::make($contact)->response();
+    }
+
     public function deactivate(int $id, ContactService $contactService): JsonResponse
     {
         $contact = $contactService->deactivate($id);

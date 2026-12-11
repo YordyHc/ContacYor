@@ -74,8 +74,18 @@ class ContactService
 
     public function deactivate(int $id): Contact
     {
+        return $this->changeActiveState($id, false);
+    }
+
+    public function activate(int $id): Contact
+    {
+        return $this->changeActiveState($id, true);
+    }
+
+    private function changeActiveState(int $id, bool $isActive): Contact
+    {
         $contact = $this->findById($id);
-        $contact->update(['is_active' => false]);
+        $contact->update(['is_active' => $isActive]);
 
         return $this->findById($id);
     }
