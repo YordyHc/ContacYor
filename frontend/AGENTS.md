@@ -1,38 +1,34 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Frontend (Next.js)
 
-## This is NOT the Next.js you know
+## Stack y estado del proyecto
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+- Next.js 16.5.1, React/React DOM 19.3.1 y TypeScript `^5` (versiones declaradas en `package.json`).
+- Tailwind CSS 4.3.3 y `@tailwindcss/turbopack` 4.3.3; ESLint 10 con `eslint-config-next`.
+- App Router en `app/`. En el estado actual, `app/page.tsx`, `app/layout.tsx` y `app/globals.css` contienen el starter de Next.js; los componentes en `.jsx` bajo `core/`, `features/`, `layouts/` y `shared/` están vacíos.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+No hay una interfaz funcional de administración o login todavía. Los nombres de carpetas y archivos vacíos describen espacios de trabajo, no patrones de implementación ya establecidos. Mantén TypeScript/TSX cuando trabajes en las páginas existentes y conserva JavaScript/JSX en archivos existentes salvo que el cambio justifique una migración.
 
-<!-- END:nextjs-agent-rules -->
+## Estructura y convenciones observadas
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+- `app/page.tsx`: página raíz actual.
+- `app/layout.tsx`: layout raíz, metadatos, fuentes Geist y estilos globales.
+- `app/globals.css`: importa Tailwind mediante `@import "tailwindcss"` y define estilos base.
+- `next.config.ts`: configura opciones experimentales de Next.js y el loader CSS de Tailwind para Turbopack.
+- `eslint.config.mjs`: usa las configuraciones Next.js Core Web Vitals y TypeScript.
+- `tsconfig.json`: modo estricto, `allowJs: true` y alias `@/*` hacia la raíz del frontend.
 
-## Next.js upgrade reminders
+Usa las convenciones del App Router para nuevas rutas y layouts. Reutiliza el alias `@/*` cuando corresponda y los estilos/utilidades Tailwind ya configurados. No añadas librerías de estado, formularios, HTTP o componentes mientras no exista una necesidad concreta y una dependencia ya adoptada.
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Backend y autenticación
 
-<!-- END:nextjs-agent-upgrade -->
+La API Laravel vive en `../backend`; hoy el frontend no la consume. `app/core/config/ApiConfig.js`, `app/core/services/ApiServicios.js` y `app/features/auth/LoginPage.jsx` están vacíos. No hay URL base, cliente HTTP, login ni manejo de sesión/token implementados.
 
-<!-- BEGIN:nextjs-agent-feedback -->
+El backend tiene Sanctum instalado y `GET /api/user` requiere `auth:sanctum`, pero no ofrece actualmente endpoints de login/emisión de tokens y su modelo `User` no usa `HasApiTokens`. No asumir que existe un flujo con cookies o bearer token. Antes de implementar consumo de API, verificar el contrato backend y acordar autenticación, manejo de errores y configuración de origen/URL; coordinar cualquier cambio de contrato con `../backend/AGENTS.md`.
 
-## Report Next.js feedback
+## Comandos y verificación
 
-The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
+- `npm run dev`: servidor de desarrollo.
+- `npm run build`: compilación de producción.
+- `npm run lint`: ESLint.
 
-During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
-
-- Crashes, hangs, OOMs, or unexpected slowness
-- Incorrect behavior, output, errors, or diagnostics
-- Missing, unclear, or conflicting documentation
-- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
-
-Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
-
-Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
-
-Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
-
-<!-- END:nextjs-agent-feedback -->
+Valida con el comando más acotado que cubra el cambio; ejecuta `npm run build` para cambios que afecten compilación, rutas o tipos. Añade pruebas solo cuando el proyecto incorpore un runner de pruebas y siguiendo su configuración existente.
