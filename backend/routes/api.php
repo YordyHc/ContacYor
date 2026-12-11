@@ -20,5 +20,10 @@ Route::middleware([
     });
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
+    Route::get('/contacts', [ContactController::class, 'index']);
+    Route::get('/contacts/{id}', [ContactController::class, 'show'])->whereNumber('id');
     Route::post('/contacts', [ContactController::class, 'store']);
+    Route::patch('/contacts/{id}', [ContactController::class, 'update'])->whereNumber('id');
+    Route::delete('/contacts/{id}', [ContactController::class, 'deactivate'])->whereNumber('id');
+    Route::delete('/contacts/{id}/permanent', [ContactController::class, 'forceDelete'])->whereNumber('id');
 });

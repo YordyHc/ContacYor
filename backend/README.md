@@ -31,3 +31,7 @@ Las rutas protegidas aceptan la cookie o un token Sanctum `Bearer`. La cookie se
 ## Contactos
 
 `POST /api/contacts` requiere autenticacion y recibe `dni`, `first_name` y `last_name`. Puede incluir `photo_path`, `is_active`, arreglos opcionales `phones` (`phone`, `label`, `is_primary`), `emails` (`email`, `label`, `is_primary`) y `types` (IDs existentes de tipos de contacto). El usuario creador se toma de la sesion autenticada, no del cuerpo. La respuesta `201` contiene el contacto creado y sus relaciones.
+
+`GET /api/contacts` lista contactos activos por defecto y devuelve paginacion Laravel (`data`, `links`, `meta`). Acepta filtros parciales y sin distinguir mayusculas/minusculas `dni`, `first_name` y `last_name`; `is_active=0` permite listar inactivos. `per_page` usa 15 por defecto y admite de 1 a 100; `page` selecciona la pagina. `GET /api/contacts/{id}` devuelve el detalle por ID, incluidos contactos inactivos; los eliminados logicamente no se exponen.
+
+`PATCH /api/contacts/{id}` actualiza solo los campos enviados; al enviar `phones`, `emails` o `types`, reemplaza esa relacion completa (un arreglo vacio la limpia). `DELETE /api/contacts/{id}` solo desactiva el contacto (`is_active=false`) y permite reactivarlo mediante `PATCH`. `DELETE /api/contacts/{id}/permanent` elimina definitivamente el contacto y sus telefonos, correos y asignaciones de tipos.
