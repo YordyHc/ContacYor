@@ -9,7 +9,7 @@ El repositorio contiene dos aplicaciones independientes; no hay un workspace ra�
 
 Cada aplicación tiene sus propios manifiestos y comandos. El backend usa PostgreSQL como base de datos de la aplicación; su esquema se define mediante migraciones Laravel en `backend/database/migrations/`. El backend registra rutas API, consola y health check en `backend/bootstrap/app.php`; la API incluye autenticación Sanctum y operaciones de contactos.
 
-El frontend usa el App Router de Next.js (`frontend/app/`) y TanStack Query para consultas; sus hooks de contactos y servicios están definidos, pero todavía no se consumen desde componentes.
+El frontend usa el App Router de Next.js (`frontend/src/app/`) y TanStack Query para consultas; sus hooks y servicios están definidos, pero todavía no se consumen desde componentes.
 
 ## Comunicación y autenticación entre aplicaciones
 

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getApiUrl } from "../config/ApiConfig";
+import { getApiUrl } from "../lib/ApiConfig";
 
 const api = axios.create({
   withCredentials: true,

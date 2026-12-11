@@ -1,8 +1,8 @@
-import { SubmitButton } from "@/app/shared/components/Button";
+import { SubmitButton } from "@/components/Button";
 import {
   EmailInput,
   PasswordInput,
-} from "@/app/shared/components/Inputs";
+} from "@/components/Inputs";
 
 export default function LoginForm() {
   return (
