@@ -5,15 +5,15 @@
 - PHP `^8.3`; Laravel `^13.17` en `composer.json`, resuelto como Laravel 13.46.0 en `composer.lock`.
 - Dependencias de aplicación: Laravel Sanctum `^4.0` y Laravel Tinker `^3.0`.
 - Base de datos de la aplicación: PostgreSQL mediante la conexión `pgsql` de Laravel.
-- Laravel Pint está entre las dependencias de desarrollo. El proyecto también incluye el scaffolding frontend de Laravel con Vite, pero la interfaz principal vive en `../frontend`.
+- Laravel Pint está entre las dependencias de desarrollo. El backend no incluye Vite ni recursos frontend.
 
 El backend está en una etapa inicial: existen los modelos `User`, `Contact`, `ContactPhones`, `ContactEmails` y `ContactTypes`, además del controlador base y el proveedor de servicios, pero no hay controladores de dominio, servicios ni recursos API implementados. No trates directorios vacíos como patrones ya adoptados.
 
 ## Organización y convenciones observadas
 
-- `routes/web.php`: ruta `/` que devuelve la vista Blade `welcome`.
+- `routes/web.php`: no existe; el backend no expone paginas web.
 - `routes/api.php`: rutas API; actualmente solo `GET /user`, que requiere `auth:sanctum`.
-- `bootstrap/app.php`: registra rutas web/API/consola y `/up`; las excepciones para rutas `api/*` se devuelven como JSON.
+- `bootstrap/app.php`: registra rutas API/consola y `/up`; las excepciones para rutas `api/*` se devuelven como JSON.
 - `app/Models/User.php`: modelo Eloquent autenticable, con `HasFactory` y `Notifiable`, asignación masiva mediante el atributo `#[Fillable]`, ocultación mediante `#[Hidden]` y contraseña con cast `hashed`.
 - `database/migrations/`, `database/factories/` y `database/seeders/`: esquema, fábricas y datos iniciales.
 
