@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ContactController;
 use App\Http\Middleware\AuthenticateWithTokenCookie;
 use App\Http\Middleware\EnsureTrustedOrigin;
 use Illuminate\Http\Request;
@@ -19,4 +20,5 @@ Route::middleware([
     });
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
+    Route::post('/contacts', [ContactController::class, 'store']);
 });

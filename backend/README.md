@@ -27,3 +27,7 @@ Las rutas HTTP se registran en `routes/api.php`. El endpoint operativo `/up` con
 - `POST /api/logout` revoca el token actual y elimina la cookie.
 
 Las rutas protegidas aceptan la cookie o un token Sanctum `Bearer`. La cookie se conserva durante cinco anos y se renueva en solicitudes autenticadas; el token del servidor no caduca por tiempo. Los navegadores pueden aplicar sus propios limites o eliminar cookies. Las solicitudes mutables del navegador deben tener un `Origin` incluido en `SANCTUM_STATEFUL_DOMAINS`. Al conectar el frontend, habilitar solicitudes con credenciales y configurar CORS para los dominios reales; el frontend debe consultar `/api/user` para restaurar el usuario tras recargar.
+
+## Contactos
+
+`POST /api/contacts` requiere autenticacion y recibe `dni`, `first_name` y `last_name`. Puede incluir `photo_path`, `is_active`, arreglos opcionales `phones` (`phone`, `label`, `is_primary`), `emails` (`email`, `label`, `is_primary`) y `types` (IDs existentes de tipos de contacto). El usuario creador se toma de la sesion autenticada, no del cuerpo. La respuesta `201` contiene el contacto creado y sus relaciones.
