@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -39,6 +40,9 @@ class UserSeeder extends Seeder
             $user->password = $password;
         }
 
+        $user->role()->associate(
+            Role::query()->where('name', 'admin')->firstOrFail(),
+        );
         $user->save();
     }
 }
