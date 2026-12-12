@@ -34,8 +34,8 @@ Body:
 
 ```json
 {
-  "email": "admin@example.com",
-  "password": "123456"
+    "email": "admin@example.com",
+    "password": "123456"
 }
 ```
 
@@ -53,12 +53,12 @@ Respuesta `200`:
 
 ```json
 {
-  "user": {
-    "id": 1,
-    "name": "yordy",
-    "email": "admin@example.com",
-    "email_verified_at": null
-  }
+    "user": {
+        "id": 1,
+        "name": "yordy",
+        "email": "admin@example.com",
+        "email_verified_at": null
+    }
 }
 ```
 
@@ -80,6 +80,40 @@ curl -i http://127.0.0.1:8000/api/user \
 
 Respuesta `200`: objeto del usuario autenticado.
 
+### POST /api/users
+
+Requiere autenticacion y rol `admin`. Crea un usuario con uno de los roles existentes; actualmente `admin` o `user`.
+
+Body:
+
+```json
+{
+    "name": "Ana Perez",
+    "email": "ana@example.com",
+    "password": "password-seguro",
+    "role": "user"
+}
+```
+
+Ejemplo:
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/users \
+  -H "Content-Type: application/json" \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt \
+  -d '{"name":"Ana Perez","email":"ana@example.com","password":"password-seguro","role":"user"}'
+```
+
+Restricciones:
+
+- `name`: obligatorio, texto, maximo 150 caracteres.
+- `email`: obligatorio, correo valido, maximo 255 caracteres y unico.
+- `password`: obligatorio, texto, minimo 8 caracteres.
+- `role`: obligatorio y debe coincidir con el nombre de un rol existente.
+
+Respuesta `201`: objeto `user` con los datos del usuario y su relacion `role`. Responde `403` si el usuario autenticado no tiene rol `admin` y `422` si los datos no son validos.
+
 ### POST /api/logout
 
 Requiere autenticacion. Revoca el token actual y elimina la cookie.
@@ -95,9 +129,28 @@ Respuesta `200`:
 
 ```json
 {
-  "message": "Sesion cerrada correctamente."
+    "message": "Sesion cerrada correctamente."
 }
 ```
+
+### GET /api/users
+
+Requiere autenticacion y rol `admin`. Devuelve usuarios paginados con solo su ID, nombre, correo y rol.
+
+Parametros opcionales:
+
+| Parametro  | Tipo    | Restricciones                                                 |
+| ---------- | ------- | ------------------------------------------------------------- |
+| `search`   | string  | Maximo 150 caracteres; busca coincidencias en nombre o correo |
+| `per_page` | integer | Entre 1 y 100; 15 por defecto                                 |
+| `page`     | integer | Mayor o igual a 1                                             |
+
+```bash
+curl -i "http://127.0.0.1:8000/api/users?search=ana&per_page=20&page=1" \
+  -b cookies.txt
+```
+
+Respuesta `200`: coleccion paginada de Laravel con los campos permitidos. Responde `403` si el usuario autenticado no tiene rol `admin` y `422` si los parametros son invalidos.
 
 ## Contactos
 
@@ -107,35 +160,35 @@ Todas las rutas de contactos requieren autenticacion.
 
 ```json
 {
-  "id": 1,
-  "dni": "12345678",
-  "first_name": "Ana",
-  "last_name": "Perez",
-  "photo_path": null,
-  "is_active": true,
-  "phones": [
-    {
-      "id": 1,
-      "phone": "999111222",
-      "label": "Movil",
-      "is_primary": true
-    }
-  ],
-  "emails": [
-    {
-      "id": 1,
-      "email": "ana@example.com",
-      "label": "Personal",
-      "is_primary": true
-    }
-  ],
-  "types": [
-    {
-      "id": 1,
-      "name": "Cliente",
-      "description": "Contacto cliente"
-    }
-  ]
+    "id": 1,
+    "dni": "12345678",
+    "first_name": "Ana",
+    "last_name": "Perez",
+    "photo_path": null,
+    "is_active": true,
+    "phones": [
+        {
+            "id": 1,
+            "phone": "999111222",
+            "label": "Movil",
+            "is_primary": true
+        }
+    ],
+    "emails": [
+        {
+            "id": 1,
+            "email": "ana@example.com",
+            "label": "Personal",
+            "is_primary": true
+        }
+    ],
+    "types": [
+        {
+            "id": 1,
+            "name": "Cliente",
+            "description": "Contacto cliente"
+        }
+    ]
 }
 ```
 
@@ -147,14 +200,14 @@ Lista contactos activos por defecto.
 
 Parametros opcionales:
 
-| Parametro | Tipo | Restricciones |
-|---|---|---|
-| `dni` | string | Maximo 8 caracteres; coincidencia parcial |
-| `first_name` | string | Maximo 100 caracteres; coincidencia parcial |
-| `last_name` | string | Maximo 150 caracteres; coincidencia parcial |
-| `is_active` | boolean | `true`/`false`, `1`/`0`, `on`/`off` |
-| `per_page` | integer | Entre 1 y 100; 15 por defecto |
-| `page` | integer | Mayor o igual a 1 |
+| Parametro    | Tipo    | Restricciones                               |
+| ------------ | ------- | ------------------------------------------- |
+| `dni`        | string  | Maximo 8 caracteres; coincidencia parcial   |
+| `first_name` | string  | Maximo 100 caracteres; coincidencia parcial |
+| `last_name`  | string  | Maximo 150 caracteres; coincidencia parcial |
+| `is_active`  | boolean | `true`/`false`, `1`/`0`, `on`/`off`         |
+| `per_page`   | integer | Entre 1 y 100; 15 por defecto               |
+| `page`       | integer | Mayor o igual a 1                           |
 
 Ejemplo:
 
@@ -167,21 +220,21 @@ Respuesta `200`: coleccion paginada de Laravel:
 
 ```json
 {
-  "data": [],
-  "links": {
-    "first": "http://127.0.0.1:8000/api/contacts?page=1",
-    "last": "http://127.0.0.1:8000/api/contacts?page=1",
-    "prev": null,
-    "next": null
-  },
-  "meta": {
-    "current_page": 1,
-    "from": null,
-    "last_page": 1,
-    "per_page": 20,
-    "to": null,
-    "total": 0
-  }
+    "data": [],
+    "links": {
+        "first": "http://127.0.0.1:8000/api/contacts?page=1",
+        "last": "http://127.0.0.1:8000/api/contacts?page=1",
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "current_page": 1,
+        "from": null,
+        "last_page": 1,
+        "per_page": 20,
+        "to": null,
+        "total": 0
+    }
 }
 ```
 
@@ -211,26 +264,26 @@ Body:
 
 ```json
 {
-  "dni": "12345678",
-  "first_name": "Ana",
-  "last_name": "Perez",
-  "photo_path": null,
-  "is_active": true,
-  "phones": [
-    {
-      "phone": "999111222",
-      "label": "Movil",
-      "is_primary": true
-    }
-  ],
-  "emails": [
-    {
-      "email": "ana@example.com",
-      "label": "Personal",
-      "is_primary": true
-    }
-  ],
-  "types": [1]
+    "dni": "12345678",
+    "first_name": "Ana",
+    "last_name": "Perez",
+    "photo_path": null,
+    "is_active": true,
+    "phones": [
+        {
+            "phone": "999111222",
+            "label": "Movil",
+            "is_primary": true
+        }
+    ],
+    "emails": [
+        {
+            "email": "ana@example.com",
+            "label": "Personal",
+            "is_primary": true
+        }
+    ],
+    "types": [1]
 }
 ```
 
@@ -262,16 +315,16 @@ Actualiza solo los campos enviados.
 
 ```json
 {
-  "first_name": "Ana Maria",
-  "phones": [
-    {
-      "phone": "988222111",
-      "label": "Trabajo",
-      "is_primary": true
-    }
-  ],
-  "emails": [],
-  "types": [2]
+    "first_name": "Ana Maria",
+    "phones": [
+        {
+            "phone": "988222111",
+            "label": "Trabajo",
+            "is_primary": true
+        }
+    ],
+    "emails": [],
+    "types": [2]
 }
 ```
 
@@ -329,22 +382,22 @@ Respuesta `204`, sin cuerpo.
 
 ## Respuestas de error comunes
 
-| Estado | Situacion |
-|---|---|
-| `401` | Falta autenticacion, cookie invalida o token bearer invalido |
-| `403` | El origen mutable no esta permitido |
-| `422` | Validacion fallida; Laravel devuelve `message` y `errors` |
-| `404` | Contacto no encontrado |
-| `429` | Limite de intentos excedido en login |
+| Estado | Situacion                                                    |
+| ------ | ------------------------------------------------------------ |
+| `401`  | Falta autenticacion, cookie invalida o token bearer invalido |
+| `403`  | El origen mutable no esta permitido                          |
+| `422`  | Validacion fallida; Laravel devuelve `message` y `errors`    |
+| `404`  | Contacto no encontrado                                       |
+| `429`  | Limite de intentos excedido en login                         |
 
 Ejemplo de error de validacion:
 
 ```json
 {
-  "message": "El DNI es obligatorio.",
-  "errors": {
-    "dni": ["El DNI es obligatorio."]
-  }
+    "message": "El DNI es obligatorio.",
+    "errors": {
+        "dni": ["El DNI es obligatorio."]
+    }
 }
 ```
 

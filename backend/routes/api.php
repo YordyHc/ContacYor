@@ -22,6 +22,7 @@ Route::middleware([
     });
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
+    Route::get('/users', [UserController::class, 'index'])->can('viewAny', User::class);
     Route::post('/users', [UserController::class, 'store'])->can('create', User::class);
     Route::get('/contacts', [ContactController::class, 'index']);
     Route::get('/contacts/{id}', [ContactController::class, 'show'])->whereNumber('id');
