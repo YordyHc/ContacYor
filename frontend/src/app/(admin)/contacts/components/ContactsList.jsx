@@ -25,10 +25,14 @@ function getErrorMessage(error) {
 export default function ContactsList() {
   const [page, setPage] = useState(1);
   const [activeDialog, setActiveDialog] = useState(null);
+  const [photoUploadMessage, setPhotoUploadMessage] = useState("");
   const { data, error, isError, isPending } = useContacts({ page });
   const closeDialog = useCallback(() => setActiveDialog(null), []);
   const openDialog = useCallback(
-    (mode, contact = null) => setActiveDialog({ mode, contact }),
+    (mode, contact = null) => {
+      setPhotoUploadMessage("");
+      setActiveDialog({ mode, contact });
+    },
     [],
   );
   const handleDeactivated = useCallback(() => {
@@ -57,6 +61,14 @@ export default function ContactsList() {
           Agregar contacto
         </button>
       </div>
+      {photoUploadMessage && (
+        <p
+          role="alert"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+        >
+          {photoUploadMessage}
+        </p>
+      )}
       {isPending ? (
         <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
           Cargando contactos...
@@ -100,6 +112,11 @@ export default function ContactsList() {
           contact={activeDialog.contact}
           onClose={closeDialog}
           onDeactivated={handleDeactivated}
+          onPhotoUploadError={(error) =>
+            setPhotoUploadMessage(
+              `El contacto sí se creó, pero no se pudo guardar la foto: ${getErrorMessage(error)}`,
+            )
+          }
         />
       )}
     </section>

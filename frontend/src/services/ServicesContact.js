@@ -21,6 +21,13 @@ export function createContact(contactData) {
   return postRequest("contacts", contactData);
 }
 
+export function uploadContactPhoto(contactId, photo) {
+  const formData = new FormData();
+  formData.append("photo", photo);
+
+  return postRequest(`contacts/${contactId}/photo`, formData);
+}
+
 export function updateContact(contactId, contactData) {
   return patchRequest(`contacts/${contactId}`, contactData);
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 
 const inputClassName =
   "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10";
@@ -12,7 +13,6 @@ function getInitialForm(contact) {
       dni: "",
       first_name: "",
       last_name: "",
-      photo_path: "",
       phones: [],
       emails: [],
       types: [],
@@ -23,7 +23,6 @@ function getInitialForm(contact) {
     dni: contact.dni,
     first_name: contact.first_name,
     last_name: contact.last_name,
-    photo_path: contact.photo_path ?? "",
     phones: contact.phones.map(({ phone, label, is_primary }) => ({
       phone,
       label: label ?? "",
@@ -38,14 +37,20 @@ function getInitialForm(contact) {
   };
 }
 
-export default function ContactForm({
-  contact,
-  types,
-  isPending,
-  onSubmit,
-}) {
+export default function ContactForm({ contact, types, isPending, onSubmit }) {
   const [form, setForm] = useState(() => getInitialForm(contact));
   const [formMessage, setFormMessage] = useState("");
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState(null);
+  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (photoPreviewUrl) {
+        URL.revokeObjectURL(photoPreviewUrl);
+      }
+    };
+  }, [photoPreviewUrl]);
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -58,6 +63,89 @@ export default function ContactForm({
         methodIndex === index ? { ...method, [key]: value } : method,
       ),
     }));
+  }
+
+  async function selectPhoto(file, inputElement = null) {
+    setFormMessage("");
+
+    if (!file) {
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      setFormMessage("La imagen debe estar en formato JPG, JPEG, PNG o WebP.");
+      if (inputElement) inputElement.value = "";
+      return;
+    }
+
+    if (file.size < 1024 || file.size > 5 * 1024 * 1024) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      setFormMessage("La imagen debe pesar entre 1 KB y 5 MB.");
+      if (inputElement) inputElement.value = "";
+      return;
+    }
+
+    const imageUrl = URL.createObjectURL(file);
+
+    try {
+      const dimensions = await new Promise((resolve, reject) => {
+        const image = new window.Image();
+        image.onload = () =>
+          resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        image.onerror = () => reject(new Error("No se pudo leer la imagen."));
+        image.src = imageUrl;
+      });
+
+      if (
+        dimensions.width < 100 ||
+        dimensions.height < 100 ||
+        dimensions.width > 4096 ||
+        dimensions.height > 4096
+      ) {
+        setPhotoFile(null);
+        setPhotoPreviewUrl(null);
+        setFormMessage(
+          "La imagen debe medir entre 100×100 y 4096×4096 píxeles.",
+        );
+        if (inputElement) inputElement.value = "";
+        return;
+      }
+
+      setPhotoFile(file);
+      setPhotoPreviewUrl(URL.createObjectURL(file));
+    } catch {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      setFormMessage("No se pudo leer el archivo de imagen seleccionado.");
+      if (inputElement) inputElement.value = "";
+    } finally {
+      URL.revokeObjectURL(imageUrl);
+    }
+  }
+
+  function handlePhotoChange(event) {
+    void selectPhoto(event.currentTarget.files?.[0], event.currentTarget);
+  }
+
+  function handlePhotoDrop(event) {
+    event.preventDefault();
+    setIsDraggingPhoto(false);
+
+    if (isPending) {
+      return;
+    }
+
+    const files = event.dataTransfer.files;
+
+    if (files.length > 1) {
+      setFormMessage("Arrastra una sola imagen para la foto del contacto.");
+      return;
+    }
+
+    void selectPhoto(files[0]);
   }
 
   function handleSubmit(event) {
@@ -89,61 +177,150 @@ export default function ContactForm({
       return;
     }
 
-    onSubmit({
-      dni: form.dni.trim(),
-      first_name: form.first_name.trim(),
-      last_name: form.last_name.trim(),
-      photo_path: form.photo_path.trim() || null,
-      phones,
-      emails,
-      types: form.types.map(Number),
-    });
+    onSubmit(
+      {
+        dni: form.dni.trim(),
+        first_name: form.first_name.trim(),
+        last_name: form.last_name.trim(),
+        phones,
+        emails,
+        types: form.types.map(Number),
+      },
+      photoFile,
+    );
   }
+
+  const displayedPhotoUrl = photoPreviewUrl || contact?.photo_url;
 
   return (
     <form id="contact-form" onSubmit={handleSubmit} className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={labelClassName}>
-          DNI
-          <input
-            className={inputClassName}
-            value={form.dni}
-            onChange={(event) => updateField("dni", event.target.value)}
-            inputMode="numeric"
-            pattern="[0-9]{8}"
-            maxLength={8}
-            required
-          />
-        </label>
-        <label className={labelClassName}>
-          Ruta de la foto
-          <input
-            className={inputClassName}
-            value={form.photo_path}
-            onChange={(event) => updateField("photo_path", event.target.value)}
-            maxLength={255}
-          />
-        </label>
-        <label className={labelClassName}>
-          Nombre
-          <input
-            className={inputClassName}
-            value={form.first_name}
-            onChange={(event) => updateField("first_name", event.target.value)}
-            maxLength={100}
-            required
-          />
-        </label>
-        <label className={labelClassName}>
-          Apellidos
-          <input
-            className={inputClassName}
-            value={form.last_name}
-            onChange={(event) => updateField("last_name", event.target.value)}
-            maxLength={150}
-            required
-          />
-        </label>
+      <div className="grid items-start gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(260px,320px)]">
+        <div className="space-y-4">
+          <label className={labelClassName}>
+            Nombre
+            <input
+              className={inputClassName}
+              value={form.first_name}
+              onChange={(event) =>
+                updateField("first_name", event.target.value)
+              }
+              maxLength={100}
+              required
+            />
+          </label>
+          <label className={labelClassName}>
+            Apellidos
+            <input
+              className={inputClassName}
+              value={form.last_name}
+              onChange={(event) => updateField("last_name", event.target.value)}
+              maxLength={150}
+              required
+            />
+          </label>
+          <label className={labelClassName}>
+            DNI
+            <input
+              className={inputClassName}
+              value={form.dni}
+              onChange={(event) => updateField("dni", event.target.value)}
+              inputMode="numeric"
+              pattern="[0-9]{8}"
+              maxLength={8}
+              required
+            />
+          </label>
+        </div>
+
+        <div
+          onDragOver={(event) => {
+            event.preventDefault();
+            if (!isPending) setIsDraggingPhoto(true);
+          }}
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setIsDraggingPhoto(false);
+            }
+          }}
+          onDrop={handlePhotoDrop}
+          className={`flex flex-col gap-2 rounded-lg border border-dashed p-3 transition-colors ${
+            isDraggingPhoto ? "border-primary bg-primary/5" : "border-slate-300"
+          }`}
+        >
+          <div>
+            <p className={labelClassName}>
+              Foto del contacto
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Arrastra aquí o selecciónala desde tu dispositivo.
+            </p>
+          </div>
+          <div className="flex w-full items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="space-y-1 text-xs text-slate-500">
+                <p>JPG, PNG o WebP</p>
+                <p>de 1 KB a 5 MB</p>
+                <p>100×100 a 4096×4096 px</p>
+              </div>
+            </div>
+            <div className="aspect-square w-[110px] shrink-0 overflow-hidden rounded-xl bg-slate-100">
+              {displayedPhotoUrl ? (
+                <Image
+                  src={displayedPhotoUrl}
+                  alt={`Foto de ${form.first_name || "contacto"}`}
+                  width={110}
+                  height={110}
+                  unoptimized
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-sm text-slate-500">
+                  Sin foto
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="flex min-w-0 items-center gap-3">
+            <input
+              id="contact-photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handlePhotoChange}
+              disabled={isPending}
+              className="peer sr-only"
+            />
+            <label
+              htmlFor="contact-photo"
+              aria-disabled={isPending}
+              className={`inline-flex shrink-0 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-primary ${
+                isPending ? "pointer-events-none opacity-60" : "cursor-pointer"
+              }`}
+            >
+              Seleccionar imagen
+            </label>
+            {photoFile && (
+              <span
+                title={photoFile.name}
+                className="min-w-0 truncate text-sm text-slate-600"
+              >
+                {photoFile.name}
+              </span>
+            )}
+          </div>
+          {photoFile && (
+            <button
+              type="button"
+              onClick={() => {
+                setPhotoFile(null);
+                setPhotoPreviewUrl(null);
+              }}
+              disabled={isPending}
+              className="text-sm font-medium text-red-600 hover:text-red-700 disabled:opacity-60"
+            >
+              Quitar imagen
+            </button>
+          )}
+        </div>
       </div>
 
       <fieldset className="space-y-3">

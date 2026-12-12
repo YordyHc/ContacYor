@@ -8,6 +8,7 @@ import {
   getContacts,
   getContactTypes,
   updateContact,
+  uploadContactPhoto,
 } from "../services/ServicesContact";
 
 export const contactKeys = {
@@ -65,6 +66,21 @@ export function useUpdateContact() {
       updateContact(contactId, contactData),
     onSuccess: (contact, variables) =>
       updateContactCache(queryClient, variables.contactId, contact),
+  });
+}
+
+export function useUploadContactPhoto() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ contactId, photo }) => uploadContactPhoto(contactId, photo),
+    onSuccess: (_, variables) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: contactKeys.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: contactKeys.detail(variables.contactId),
+        }),
+      ]),
   });
 }
 
