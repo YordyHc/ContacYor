@@ -3,8 +3,9 @@
 import { useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { SubmitButton } from "@/components/Button";
-import { EmailInput, PasswordInput } from "@/components/Inputs";
+import { EmailInput, Input } from "@/components/Inputs";
 import { useLogin } from "@/hooks/QueryAuth";
 
 function getLoginErrorMessage(error) {
@@ -29,6 +30,7 @@ function getLoginErrorMessage(error) {
 
 export default function LoginForm() {
   const [validationMessage, setValidationMessage] = useState("");
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const loginMutation = useLogin();
   const router = useRouter();
 
@@ -57,7 +59,11 @@ export default function LoginForm() {
     (loginMutation.error && getLoginErrorMessage(loginMutation.error));
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-[420px]" noValidate>
+    <form
+      onSubmit={handleSubmit}
+      className="min-w-0 w-full max-w-[420px]"
+      noValidate
+    >
       <h1 className="mb-6 text-[32px] font-semibold tracking-[-0.04em] text-slate-950">
         Iniciar sesión
       </h1>
@@ -83,14 +89,33 @@ export default function LoginForm() {
       >
         Contraseña
       </label>
-      <PasswordInput
-        id="login-password"
-        name="password"
-        autoComplete="current-password"
-        required
-        placeholder="Contraseña"
-        className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"
-      />
+      <div className="relative mb-3">
+        <Input
+          id="login-password"
+          name="password"
+          type={isPasswordVisible ? "text" : "password"}
+          autoComplete="current-password"
+          required
+          placeholder="Contraseña"
+          className="h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 pr-12 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"
+        />
+        <button
+          type="button"
+          aria-label={
+            isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña"
+          }
+          aria-controls="login-password"
+          aria-pressed={isPasswordVisible}
+          onClick={() => setIsPasswordVisible((isVisible) => !isVisible)}
+          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-2xl text-slate-500 transition hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        >
+          {isPasswordVisible ? (
+            <FiEyeOff aria-hidden="true" className="h-5 w-5" />
+          ) : (
+            <FiEye aria-hidden="true" className="h-5 w-5" />
+          )}
+        </button>
+      </div>
 
       <SubmitButton
         disabled={loginMutation.isPending}
@@ -102,13 +127,16 @@ export default function LoginForm() {
       {errorMessage && (
         <p
           role="alert"
-          className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="mt-4 min-w-0 max-w-full break-words rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           {errorMessage}
         </p>
       )}
       {loginMutation.isSuccess && (
-        <p role="status" className="mt-4 text-sm text-slate-600">
+        <p
+          role="status"
+          className="mt-4 min-w-0 max-w-full break-words rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
           Inicio de sesión exitoso.
         </p>
       )}
