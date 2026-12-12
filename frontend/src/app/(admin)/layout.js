@@ -20,9 +20,11 @@ export default function AdminLayout({ children }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-svh flex-col bg-slate-50 md:flex-row">
       <Sidebar />
-      {children}
-    </>
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        {children}
+      </main>
+    </div>
   );
 }

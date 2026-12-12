@@ -76,7 +76,7 @@ export default function LoginForm() {
         autoComplete="email"
         required
         placeholder="Email"
-        className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
+        className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"
       />
 
       <label
@@ -91,12 +91,12 @@ export default function LoginForm() {
         autoComplete="current-password"
         required
         placeholder="Password"
-        className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
+        className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"
       />
 
       <SubmitButton
         disabled={loginMutation.isPending}
-        className="h-14 w-full rounded-2xl bg-[#1704f6] text-[15px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#1302d1] hover:shadow-[0_12px_24px_rgba(23,4,246,0.22)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="h-14 w-full rounded-2xl bg-primary text-[15px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#1302d1] hover:shadow-[0_12px_24px_rgba(23,4,246,0.22)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loginMutation.isPending ? "Signing in..." : "Sign in"}
       </SubmitButton>

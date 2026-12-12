@@ -1,3 +1,5 @@
+import AdminPageHeader from "../components/AdminPageHeader";
+
 export default function ContactsPage() {
-  return <h1>Contacts</h1>;
+  return <AdminPageHeader title="Contacts" />;
 }

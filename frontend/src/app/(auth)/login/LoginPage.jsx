@@ -14,10 +14,10 @@ export default function LoginPage() {
         />
 
         <div
-          className="absolute inset-y-0 left-0 z-10 hidden w-[54%] overflow-hidden bg-[radial-gradient(circle_at_62%_22%,rgba(63,81,246,0.8),transparent_34%),linear-gradient(145deg,#1704f6_0%,#1704f6_48%,#090a75_100%)] [clip-path:ellipse(120%_95%_at_-20%_50%)] md:block"
+          className="absolute inset-y-0 left-0 z-10 hidden w-[54%] overflow-hidden bg-[radial-gradient(circle_at_62%_22%,rgba(63,81,246,0.8),transparent_34%),linear-gradient(145deg,var(--primary)_0%,var(--primary)_48%,#090a75_100%)] [clip-path:ellipse(120%_95%_at_-20%_50%)] md:block"
           aria-hidden="true"
         >
-          <span className="absolute -bottom-14 -left-32 h-36 w-72 rotate-[-18deg] rounded-full bg-[#a49a69]/60 blur-[1px]" />
+          <span className="absolute -bottom-14 -left-32 h-36 w-72 rotate-[-18deg] rounded-full bg-secondary/75 blur-[1px]" />
           <span className="absolute -bottom-24 -left-24 h-28 w-52 rotate-[-18deg] rounded-full bg-[#4f534c]/75 blur-[1px]" />
         </div>
 
