@@ -226,6 +226,7 @@ Parametros opcionales:
 
 | Parametro    | Tipo    | Restricciones                               |
 | ------------ | ------- | ------------------------------------------- |
+| `search`     | string  | Maximo 150 caracteres; coincidencia parcial en DNI, nombre y apellido         |
 | `dni`        | string  | Maximo 8 caracteres; coincidencia parcial   |
 | `first_name` | string  | Maximo 100 caracteres; coincidencia parcial |
 | `last_name`  | string  | Maximo 150 caracteres; coincidencia parcial |
@@ -236,9 +237,11 @@ Parametros opcionales:
 Ejemplo:
 
 ```bash
-curl -i "http://127.0.0.1:8000/api/contacts?is_active=true&per_page=20&page=1" \
+curl -i "http://127.0.0.1:8000/api/contacts?search=ana&is_active=true&per_page=20&page=1" \
   -b cookies.txt
 ```
+
+El parametro `search` busca coincidencias parciales en DNI, nombre y apellido. Si el termino tiene varias palabras, cada palabra puede coincidir con cualquiera de esos campos.
 
 Respuesta `200`: coleccion paginada de Laravel:
 

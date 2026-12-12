@@ -19,6 +19,7 @@ class ContactController extends Controller
     public function index(Request $request, ContactService $contactService): AnonymousResourceCollection
     {
         $filters = $request->validate([
+            'search' => ['sometimes', 'string', 'max:150'],
             'dni' => ['sometimes', 'string', 'max:8'],
             'first_name' => ['sometimes', 'string', 'max:100'],
             'last_name' => ['sometimes', 'string', 'max:150'],

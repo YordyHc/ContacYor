@@ -22,6 +22,24 @@ class ContactService
             ->with(['phones', 'emails', 'types'])
             ->where('is_active', $filters['is_active'] ?? true);
 
+        $search = trim(mb_strtolower($filters['search'] ?? ''));
+
+        if ($search !== '') {
+            $searchTerms = preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY);
+            $query->where(function ($query) use ($searchTerms): void {
+                foreach ($searchTerms as $term) {
+                    $query->where(function ($termQuery) use ($term): void {
+                        foreach (['dni', 'first_name', 'last_name'] as $field) {
+                            $termQuery->orWhereRaw(
+                                "LOWER({$field}) LIKE ?",
+                                ['%'.$term.'%'],
+                            );
+                        }
+                    });
+                }
+            });
+        }
+
         foreach (['dni', 'first_name', 'last_name'] as $field) {
             if (isset($filters[$field]) && $filters[$field] !== '') {
                 $query->whereRaw(

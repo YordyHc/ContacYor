@@ -2,7 +2,9 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
+import Buscador from "@/components/Buscador";
 import Pagination from "@/components/Pagination";
+import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useContacts } from "@/hooks/QueryContacts";
 import { FiEdit2, FiEye, FiTrash2 } from "react-icons/fi";
 import ContactCard from "./ContactCard";
@@ -25,13 +27,22 @@ function getErrorMessage(error) {
 
 export default function ContactsList() {
   const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebouncedValue(searchInput.trim());
   const [activeDialog, setActiveDialog] = useState(null);
   const [photoUploadMessage, setPhotoUploadMessage] = useState("");
-  const { data, error, isError, isPending } = useContacts({ page });
+  const { data, error, isError, isPending } = useContacts({
+    page,
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+  });
   const closeDialog = useCallback(() => setActiveDialog(null), []);
   const openDialog = useCallback((mode, contact = null) => {
     setPhotoUploadMessage("");
     setActiveDialog({ mode, contact });
+  }, []);
+  const handleSearchChange = useCallback((event) => {
+    setSearchInput(event.target.value);
+    setPage(1);
   }, []);
   const handleDeactivated = useCallback(() => {
     if (data && page > 1 && data.data.length === 1) {
@@ -41,22 +52,32 @@ export default function ContactsList() {
 
   return (
     <section className="space-y-5">
-      <div className="flex justify-end gap-3">
-        <Link
-          href="/trash"
-          aria-label="Abrir la papelera de contactos"
-          title="Papelera"
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <FiTrash2 aria-hidden="true" />
-        </Link>
-        <button
-          type="button"
-          onClick={() => openDialog("create")}
-          className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          Agregar contacto
-        </button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Buscador
+          value={searchInput}
+          onChange={handleSearchChange}
+          placeholder="Buscar por nombre, apellido o DNI"
+          label="Buscar contactos"
+          maxLength={150}
+          className="sm:max-w-sm"
+        />
+        <div className="flex justify-end gap-3">
+          <Link
+            href="/trash"
+            aria-label="Abrir la papelera de contactos"
+            title="Papelera"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <FiTrash2 aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => openDialog("create")}
+            className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            Agregar contacto
+          </button>
+        </div>
       </div>
       {photoUploadMessage && (
         <p
@@ -129,7 +150,9 @@ export default function ContactsList() {
             </>
           ) : (
             <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
-              No hay contactos registrados.
+              {debouncedSearch
+                ? "No se encontraron contactos que coincidan con la búsqueda."
+                : "No hay contactos registrados."}
             </p>
           )}
           {data.meta.last_page > 1 && (

@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Buscador from "@/components/Buscador";
 import Card from "@/components/Card";
 import Pagination from "@/components/Pagination";
 import Table from "@/components/Table";
+import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useUsers } from "@/hooks/QueryUsers";
 import { FiUserPlus } from "react-icons/fi";
 import UserDialog from "./UserDialog";
@@ -34,20 +36,39 @@ function getErrorMessage(error) {
 
 export default function UsersList() {
   const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebouncedValue(searchInput.trim());
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const { data, error, isError, isPending } = useUsers({ page });
+  const { data, error, isError, isPending } = useUsers({
+    page,
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
+  });
+  const handleSearchChange = (event) => {
+    setSearchInput(event.target.value);
+    setPage(1);
+  };
 
   return (
     <section className="space-y-5">
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => setIsCreateDialogOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <FiUserPlus aria-hidden="true" />
-          Crear usuario
-        </button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Buscador
+          value={searchInput}
+          onChange={handleSearchChange}
+          placeholder="Buscar usuarios por nombre o correo"
+          label="Buscar usuarios"
+          maxLength={150}
+          className="sm:max-w-sm"
+        />
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setIsCreateDialogOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <FiUserPlus aria-hidden="true" />
+            Crear usuario
+          </button>
+        </div>
       </div>
       {isPending ? (
         <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
@@ -101,7 +122,9 @@ export default function UsersList() {
         </>
       ) : (
         <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
-          No hay usuarios registrados.
+          {debouncedSearch
+            ? "No se encontraron usuarios que coincidan con la búsqueda."
+            : "No hay usuarios registrados."}
         </p>
       )}
       {isCreateDialogOpen && (

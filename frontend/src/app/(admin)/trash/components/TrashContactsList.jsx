@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Buscador from "@/components/Buscador";
 import Pagination from "@/components/Pagination";
+import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useActivateContact, useContacts } from "@/hooks/QueryContacts";
 import { FiRotateCcw, FiTrash2 } from "react-icons/fi";
 import ContactCard from "../../contacts/components/ContactCard";
@@ -28,10 +30,13 @@ function getErrorMessage(error) {
 
 export default function TrashContactsList() {
   const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebouncedValue(searchInput.trim());
   const [contactToDelete, setContactToDelete] = useState(null);
   const { data, error, isError, isPending } = useContacts({
     page,
     is_active: 0,
+    ...(debouncedSearch ? { search: debouncedSearch } : {}),
   });
   const activateMutation = useActivateContact();
   const handleRemoved = useCallback(() => {
@@ -46,6 +51,10 @@ export default function TrashContactsList() {
     });
   };
   const handlePermanentDelete = (contact) => setContactToDelete(contact);
+  const handleSearchChange = (event) => {
+    setSearchInput(event.target.value);
+    setPage(1);
+  };
 
   const actions = [
     {
@@ -76,6 +85,14 @@ export default function TrashContactsList() {
           No se pudo activar el contacto: {getErrorMessage(activateMutation.error)}
         </p>
       )}
+      <Buscador
+        value={searchInput}
+        onChange={handleSearchChange}
+        placeholder="Buscar por nombre, apellido o DNI"
+        label="Buscar contactos inactivos"
+        maxLength={150}
+        className="sm:max-w-sm"
+      />
       {isPending ? (
         <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
           Cargando contactos inactivos...
@@ -111,7 +128,9 @@ export default function TrashContactsList() {
             </>
           ) : (
             <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
-              La papelera está vacía.
+              {debouncedSearch
+                ? "No se encontraron contactos que coincidan con la búsqueda."
+                : "La papelera está vacía."}
             </p>
           )}
           {data.meta.last_page > 1 && (
