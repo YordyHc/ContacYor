@@ -4,6 +4,7 @@ import Modal from "@/components/Modal";
 import {
   useCreateContact,
   useDeactivateContact,
+  useDeleteContactPermanently,
   useUpdateContact,
   useContactTypes,
 } from "@/hooks/QueryContacts";
@@ -107,18 +108,22 @@ export default function ContactDialog({
   contact,
   onClose,
   onDeactivated,
+  onPermanentlyDeleted,
 }) {
   const isFormMode = mode === "create" || mode === "edit";
   const createMutation = useCreateContact();
   const updateMutation = useUpdateContact();
   const deactivateMutation = useDeactivateContact();
+  const permanentDeleteMutation = useDeleteContactPermanently();
   const typesQuery = useContactTypes({ enabled: isFormMode });
   const activeMutation =
     mode === "create"
       ? createMutation
       : mode === "edit"
         ? updateMutation
-        : deactivateMutation;
+        : mode === "permanent-delete"
+          ? permanentDeleteMutation
+          : deactivateMutation;
   const isPending = activeMutation.isPending;
 
   const titles = {
@@ -126,6 +131,7 @@ export default function ContactDialog({
     edit: "Edit contact",
     details: "Contact details",
     delete: "Delete contact",
+    "permanent-delete": "Permanently delete contact",
   };
 
   function saveContact(contactData) {
@@ -147,6 +153,15 @@ export default function ContactDialog({
       onSuccess: () => {
         onClose();
         onDeactivated();
+      },
+    });
+  }
+
+  function permanentlyDeleteContact() {
+    permanentDeleteMutation.mutate(contact.id, {
+      onSuccess: () => {
+        onClose();
+        onPermanentlyDeleted();
       },
     });
   }
@@ -181,6 +196,16 @@ export default function ContactDialog({
           className={`${buttonClassName} bg-red-600 text-white hover:bg-red-700`}
         >
           {isPending ? "Deleting..." : "Deactivate contact"}
+        </button>
+      )}
+      {mode === "permanent-delete" && (
+        <button
+          type="button"
+          onClick={permanentlyDeleteContact}
+          disabled={isPending}
+          className={`${buttonClassName} bg-red-600 text-white hover:bg-red-700`}
+        >
+          {isPending ? "Deleting..." : "Delete permanently"}
         </button>
       )}
     </>
@@ -231,6 +256,17 @@ export default function ContactDialog({
           <p className="text-slate-500">
             The contact will be hidden from the active list, but its data will
             not be permanently deleted.
+          </p>
+        </div>
+      )}
+      {mode === "permanent-delete" && (
+        <div className="space-y-2 text-sm text-slate-700">
+          <p>
+            Permanently delete {contact.first_name} {contact.last_name}?
+          </p>
+          <p className="text-red-700">
+            This cannot be undone. The contact, its phones, emails and type
+            assignments will be permanently deleted.
           </p>
         </div>
       )}

@@ -4,6 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 function SidebarIcon({ icon }) {
+  if (icon === "trash") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+        <path d="M3 6h18M8 6V4h8v2m3 0-.8 14H5.8L5 6m5 4v6m4-6v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
   if (icon === "users") {
     return (
       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
@@ -23,7 +31,6 @@ export default function SidebarItem({ href, children, icon }) {
   const pathname = usePathname();
   const isActive =
     pathname === href ||
-    pathname.startsWith(`${href}/`) ||
     (pathname === "/" && href === "/contacts");
 
   return (

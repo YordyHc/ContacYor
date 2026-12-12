@@ -26,6 +26,9 @@ export default function Sidebar() {
           <SidebarItem href="/contacts" icon="contacts">
             Contacts
           </SidebarItem>
+          <SidebarItem href="/contacts/trash" icon="trash">
+            Papelera
+          </SidebarItem>
           <SidebarItem href="/users" icon="users">
             Users
           </SidebarItem>

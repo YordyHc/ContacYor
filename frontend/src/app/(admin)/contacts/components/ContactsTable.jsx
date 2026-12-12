@@ -44,11 +44,12 @@ export default function ContactsTable({
   contacts,
   currentPage,
   perPage,
+  actions,
   onView,
   onEdit,
   onDelete,
 }) {
-  const actions = [
+  const defaultActions = [
     {
       key: "details",
       label: "View details",
@@ -74,7 +75,7 @@ export default function ContactsTable({
     <Table
       data={contacts}
       columns={columns}
-      actions={actions}
+      actions={actions ?? defaultActions}
       currentPage={currentPage}
       perPage={perPage}
     />

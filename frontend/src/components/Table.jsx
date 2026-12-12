@@ -65,7 +65,7 @@ export default function Table({
                             ? () => action.onClick(row, rowIndex)
                             : undefined
                         }
-                        disabled={!action.onClick}
+                        disabled={!action.onClick || action.disabled}
                         className={`rounded-md p-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 ${
                           action.variant === "danger"
                             ? "text-red-600 enabled:hover:bg-red-50"
