@@ -5,15 +5,15 @@
 El repositorio contiene dos aplicaciones independientes; no hay un workspace raíz, un paquete compartido ni un proceso de compilación común:
 
 - `backend/`: aplicación PHP con Laravel 13.46.0 (resuelto en `composer.lock`), requiere PHP `^8.3`.
-- `frontend/`: aplicación Next.js 16.5.1 con React 19.3.1 y TypeScript `^5`.
+- `frontend/`: aplicación Next.js 16.5.1 con React 19.3.1, TypeScript `^5`, Tailwind CSS, Framer Motion y React Icons.
 
-Cada aplicación tiene sus propios manifiestos y comandos. El backend usa PostgreSQL como base de datos de la aplicación; su esquema se define mediante migraciones Laravel en `backend/database/migrations/`. El backend registra rutas API, consola y health check en `backend/bootstrap/app.php`; la API incluye autenticación Sanctum y operaciones de contactos.
+Cada aplicación tiene sus propios manifiestos y comandos. El backend usa PostgreSQL como base de datos de la aplicación; su esquema se define mediante migraciones Laravel en `backend/database/migrations/`. El backend registra rutas API, consola y health check en `backend/bootstrap/app.php`; la API incluye autenticación Sanctum y operaciones de contactos, usuarios y tipos de contacto.
 
-El frontend usa el App Router de Next.js (`frontend/src/app/`) y TanStack Query, disponible globalmente mediante `QueryProvider`. El formulario de autenticación ya consume la mutación `useLogin`; los hooks y servicios de contactos siguen sin conectarse a componentes.
+El frontend usa el App Router de Next.js (`frontend/src/app/`) y TanStack Query, disponible globalmente mediante `QueryProvider`. El formulario de autenticación consume `useLogin`; las listas de contactos, papelera y usuarios consumen sus hooks de consulta y servicios. La búsqueda de contactos se pagina en la API y busca por DNI, nombre y apellido; usuarios busca por nombre y correo.
 
 ## Comunicación y autenticación entre aplicaciones
 
-Sanctum está instalado en Laravel y existe la migración de `personal_access_tokens`. `POST /api/login` emite una cookie `HttpOnly`; `POST /api/logout` la revoca y `GET /api/user` consulta la sesión. Las rutas de contactos requieren autenticación. El frontend configura la base de API mediante `NEXT_PUBLIC_API_URL`, Axios envía credenciales de cookie y TanStack Query gestiona la sesión de autenticación. Los servicios/hooks de contactos todavía no están conectados a componentes. CORS permite `http://localhost:3000` para desarrollo; coordinar CORS y dominios stateful para cualquier origen adicional.
+Sanctum está instalado en Laravel y existe la migración de `personal_access_tokens`. `POST /api/login` emite una cookie `HttpOnly`; `POST /api/logout` la revoca y `GET /api/user` consulta la sesión. Las rutas de contactos requieren autenticación. El frontend configura la base de API mediante `NEXT_PUBLIC_API_URL`, Axios envía credenciales de cookie y TanStack Query gestiona la sesión de autenticación y las listas. CORS permite `http://localhost:3000` para desarrollo; coordinar CORS y dominios stateful para cualquier origen adicional.
 
 Al añadir una integración, verificar primero la configuración y el código vigentes en ambas aplicaciones y actualizar sus instrucciones específicas. Mantener las responsabilidades separadas: la lógica de API y persistencia pertenece al backend; la interfaz y navegación, al frontend. No introducir una capa compartida sin una solicitud y diseño explícitos.
 
