@@ -4,7 +4,7 @@ import ContactsList from "./components/ContactsList";
 export default function ContactsPage() {
   return (
     <>
-      <AdminPageHeader title="Contacts" />
+      <AdminPageHeader title="Contactos" />
       <ContactsList />
     </>
   );

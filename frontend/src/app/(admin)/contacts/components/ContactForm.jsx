@@ -13,7 +13,6 @@ function getInitialForm(contact) {
       first_name: "",
       last_name: "",
       photo_path: "",
-      is_active: true,
       phones: [],
       emails: [],
       types: [],
@@ -25,7 +24,6 @@ function getInitialForm(contact) {
     first_name: contact.first_name,
     last_name: contact.last_name,
     photo_path: contact.photo_path ?? "",
-    is_active: contact.is_active,
     phones: contact.phones.map(({ phone, label, is_primary }) => ({
       phone,
       label: label ?? "",
@@ -82,12 +80,12 @@ export default function ContactForm({
       }));
 
     if (phones.length === 0 && emails.length === 0) {
-      setFormMessage("Add at least one phone number or email address.");
+      setFormMessage("Agrega al menos un teléfono o un correo electrónico.");
       return;
     }
 
     if (form.types.length === 0) {
-      setFormMessage("Select at least one contact type.");
+      setFormMessage("Selecciona al menos un tipo de contacto.");
       return;
     }
 
@@ -96,7 +94,6 @@ export default function ContactForm({
       first_name: form.first_name.trim(),
       last_name: form.last_name.trim(),
       photo_path: form.photo_path.trim() || null,
-      is_active: form.is_active,
       phones,
       emails,
       types: form.types.map(Number),
@@ -119,7 +116,7 @@ export default function ContactForm({
           />
         </label>
         <label className={labelClassName}>
-          Photo path
+          Ruta de la foto
           <input
             className={inputClassName}
             value={form.photo_path}
@@ -128,7 +125,7 @@ export default function ContactForm({
           />
         </label>
         <label className={labelClassName}>
-          First name
+          Nombre
           <input
             className={inputClassName}
             value={form.first_name}
@@ -138,7 +135,7 @@ export default function ContactForm({
           />
         </label>
         <label className={labelClassName}>
-          Last name
+          Apellidos
           <input
             className={inputClassName}
             value={form.last_name}
@@ -151,7 +148,7 @@ export default function ContactForm({
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-slate-900">
-          Phone numbers
+          Teléfonos
         </legend>
         {form.phones.map((phone, index) => (
           <div
@@ -159,7 +156,7 @@ export default function ContactForm({
             className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_auto]"
           >
             <label className={labelClassName}>
-              Number
+              Número
               <input
                 type="tel"
                 className={inputClassName}
@@ -172,7 +169,7 @@ export default function ContactForm({
               />
             </label>
             <label className={labelClassName}>
-              Label
+              Etiqueta
               <input
                 className={inputClassName}
                 value={phone.label}
@@ -196,7 +193,7 @@ export default function ContactForm({
                     )
                   }
                 />
-                Primary
+                Principal
               </label>
               <button
                 type="button"
@@ -208,7 +205,7 @@ export default function ContactForm({
                 }
                 className="pb-2 text-sm font-medium text-red-600 hover:text-red-700"
               >
-                Remove
+                Quitar
               </button>
             </div>
           </div>
@@ -223,13 +220,13 @@ export default function ContactForm({
           }
           className="text-sm font-medium text-primary hover:underline"
         >
-          + Add phone
+          + Agregar teléfono
         </button>
       </fieldset>
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-slate-900">
-          Email addresses
+          Correos electrónicos
         </legend>
         {form.emails.map((email, index) => (
           <div
@@ -237,7 +234,7 @@ export default function ContactForm({
             className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_auto]"
           >
             <label className={labelClassName}>
-              Email
+              Correo electrónico
               <input
                 type="email"
                 className={inputClassName}
@@ -250,7 +247,7 @@ export default function ContactForm({
               />
             </label>
             <label className={labelClassName}>
-              Label
+              Etiqueta
               <input
                 className={inputClassName}
                 value={email.label}
@@ -274,7 +271,7 @@ export default function ContactForm({
                     )
                   }
                 />
-                Primary
+                Principal
               </label>
               <button
                 type="button"
@@ -286,7 +283,7 @@ export default function ContactForm({
                 }
                 className="pb-2 text-sm font-medium text-red-600 hover:text-red-700"
               >
-                Remove
+                Quitar
               </button>
             </div>
           </div>
@@ -301,13 +298,13 @@ export default function ContactForm({
           }
           className="text-sm font-medium text-primary hover:underline"
         >
-          + Add email
+          + Agregar correo
         </button>
       </fieldset>
 
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-slate-900">
-          Contact types
+          Tipos de contacto
         </legend>
         <div className="flex flex-wrap gap-4">
           {types.map((type) => (
@@ -333,17 +330,6 @@ export default function ContactForm({
         </div>
       </fieldset>
 
-      {contact && (
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-          <input
-            type="checkbox"
-            checked={form.is_active}
-            onChange={(event) => updateField("is_active", event.target.checked)}
-          />
-          Active contact
-        </label>
-      )}
-
       {formMessage && (
         <p
           role="alert"
@@ -354,7 +340,7 @@ export default function ContactForm({
       )}
       {isPending && (
         <p role="status" className="text-sm text-slate-500">
-          Saving contact...
+          Guardando contacto...
         </p>
       )}
     </form>

@@ -8,6 +8,20 @@ import { FiTrash2 } from "react-icons/fi";
 import ContactDialog from "./ContactDialog";
 import ContactsTable from "./ContactsTable";
 
+function getErrorMessage(error) {
+  const responseMessage = error?.response?.data?.message;
+
+  if (typeof responseMessage === "string") {
+    return responseMessage;
+  }
+
+  if (error?.request) {
+    return "No se pudo conectar con el servidor.";
+  }
+
+  return "Ocurrió un error al cargar los contactos.";
+}
+
 export default function ContactsList() {
   const [page, setPage] = useState(1);
   const [activeDialog, setActiveDialog] = useState(null);
@@ -27,8 +41,8 @@ export default function ContactsList() {
     <section className="space-y-5">
       <div className="flex justify-end gap-3">
         <Link
-          href="/contacts/trash"
-          aria-label="Open contact trash"
+          href="/trash"
+          aria-label="Abrir la papelera de contactos"
           title="Papelera"
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
@@ -40,19 +54,19 @@ export default function ContactsList() {
           onClick={() => openDialog("create")}
           className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          Add contact
+          Agregar contacto
         </button>
       </div>
       {isPending ? (
         <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
-          Loading contacts...
+          Cargando contactos...
         </p>
       ) : isError ? (
         <p
           role="alert"
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700"
         >
-          Failed to load contacts: {error.message}
+          {getErrorMessage(error)}
         </p>
       ) : (
         <>
@@ -67,7 +81,7 @@ export default function ContactsList() {
             />
           ) : (
             <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
-              No contacts found.
+              No hay contactos registrados.
             </p>
           )}
           {data.meta.last_page > 1 && (

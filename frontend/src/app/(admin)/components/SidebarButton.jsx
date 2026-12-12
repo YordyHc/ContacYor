@@ -14,7 +14,7 @@ function getLogoutErrorMessage(error) {
   }
 
   if (error instanceof Error) {
-    return error.message;
+    return "Ocurrió un error inesperado al cerrar la sesión.";
   }
 
   return "Ocurrió un error inesperado al cerrar la sesión.";

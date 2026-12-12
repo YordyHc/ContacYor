@@ -21,12 +21,10 @@ function getLoginErrorMessage(error) {
   }
 
   if (error instanceof Error) {
-    return error.message;
+    return "Ocurrió un error inesperado al iniciar sesión.";
   }
 
-  return typeof error === "string"
-    ? error
-    : "Ocurrió un error inesperado al iniciar sesión.";
+  return "Ocurrió un error inesperado al iniciar sesión.";
 }
 
 export default function LoginForm() {
@@ -61,21 +59,21 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-[420px]" noValidate>
       <h1 className="mb-6 text-[32px] font-semibold tracking-[-0.04em] text-slate-950">
-        Sign in
+        Iniciar sesión
       </h1>
 
       <label
         htmlFor="login-email"
         className="mb-2 block text-sm font-medium text-slate-700"
       >
-        Email
+        Correo electrónico
       </label>
       <EmailInput
         id="login-email"
         name="email"
         autoComplete="email"
         required
-        placeholder="Email"
+        placeholder="Correo electrónico"
         className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"
       />
 
@@ -83,14 +81,14 @@ export default function LoginForm() {
         htmlFor="login-password"
         className="mb-2 block text-sm font-medium text-slate-700"
       >
-        Password
+        Contraseña
       </label>
       <PasswordInput
         id="login-password"
         name="password"
         autoComplete="current-password"
         required
-        placeholder="Password"
+        placeholder="Contraseña"
         className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary/10"
       />
 
@@ -98,7 +96,7 @@ export default function LoginForm() {
         disabled={loginMutation.isPending}
         className="h-14 w-full rounded-2xl bg-primary text-[15px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#1302d1] hover:shadow-[0_12px_24px_rgba(23,4,246,0.22)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {loginMutation.isPending ? "Signing in..." : "Sign in"}
+        {loginMutation.isPending ? "Iniciando sesión..." : "Iniciar sesión"}
       </SubmitButton>
 
       {errorMessage && (

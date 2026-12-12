@@ -11,7 +11,7 @@ export default function Pagination({ currentPage, lastPage, onPageChange }) {
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label="Paginación"
       className="mt-6 flex flex-wrap items-center justify-between gap-3"
     >
       <button
@@ -20,7 +20,7 @@ export default function Pagination({ currentPage, lastPage, onPageChange }) {
         disabled={currentPage <= 1}
         className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Previous
+        Anterior
       </button>
       <div className="flex items-center gap-1">
         {pages.map((page, index) => (
@@ -52,7 +52,7 @@ export default function Pagination({ currentPage, lastPage, onPageChange }) {
         disabled={currentPage >= lastPage}
         className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
       >
-        Next
+        Siguiente
       </button>
     </nav>
   );

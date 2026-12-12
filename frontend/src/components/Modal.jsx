@@ -102,7 +102,7 @@ export default function Modal({
           <button
             ref={closeButtonRef}
             type="button"
-            aria-label="Close dialog"
+            aria-label="Cerrar ventana de diálogo"
             onClick={onClose}
             className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >

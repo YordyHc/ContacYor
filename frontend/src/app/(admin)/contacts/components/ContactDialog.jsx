@@ -22,11 +22,15 @@ function getErrorMessage(error) {
     return responseData.message;
   }
 
-  if (error instanceof Error) {
-    return error.message;
+  if (error?.request) {
+    return "No se pudo conectar con el servidor.";
   }
 
-  return "An unexpected error occurred.";
+  if (error instanceof Error) {
+    return "Ocurrió un error al procesar el contacto.";
+  }
+
+  return "Ocurrió un error inesperado.";
 }
 
 function ContactDetails({ contact }) {
@@ -38,21 +42,21 @@ function ContactDetails({ contact }) {
       </div>
       <div>
         <dt className="text-xs font-semibold uppercase text-slate-500">
-          Status
+          Estado
         </dt>
         <dd className="mt-1 text-sm text-slate-900">
-          {contact.is_active ? "Active" : "Inactive"}
+          {contact.is_active ? "Activo" : "Inactivo"}
         </dd>
       </div>
       <div>
-        <dt className="text-xs font-semibold uppercase text-slate-500">Name</dt>
+        <dt className="text-xs font-semibold uppercase text-slate-500">Nombre</dt>
         <dd className="mt-1 text-sm text-slate-900">
           {contact.first_name} {contact.last_name}
         </dd>
       </div>
       <div>
         <dt className="text-xs font-semibold uppercase text-slate-500">
-          Photo path
+          Ruta de la foto
         </dt>
         <dd className="mt-1 break-all text-sm text-slate-900">
           {contact.photo_path || "-"}
@@ -60,7 +64,7 @@ function ContactDetails({ contact }) {
       </div>
       <div>
         <dt className="text-xs font-semibold uppercase text-slate-500">
-          Phones
+          Teléfonos
         </dt>
         <dd className="mt-1 text-sm text-slate-900">
           {contact.phones.length > 0
@@ -75,7 +79,7 @@ function ContactDetails({ contact }) {
       </div>
       <div>
         <dt className="text-xs font-semibold uppercase text-slate-500">
-          Emails
+          Correos electrónicos
         </dt>
         <dd className="mt-1 break-all text-sm text-slate-900">
           {contact.emails.length > 0
@@ -90,7 +94,7 @@ function ContactDetails({ contact }) {
       </div>
       <div className="sm:col-span-2">
         <dt className="text-xs font-semibold uppercase text-slate-500">
-          Types
+          Tipos
         </dt>
         <dd className="mt-1 text-sm text-slate-900">
           {contact.types.map(({ name }) => name).join(", ") || "-"}
@@ -127,11 +131,11 @@ export default function ContactDialog({
   const isPending = activeMutation.isPending;
 
   const titles = {
-    create: "Add contact",
-    edit: "Edit contact",
-    details: "Contact details",
-    delete: "Delete contact",
-    "permanent-delete": "Permanently delete contact",
+    create: "Agregar contacto",
+    edit: "Editar contacto",
+    details: "Detalles del contacto",
+    delete: "Eliminar contacto",
+    "permanent-delete": "Eliminar contacto definitivamente",
   };
 
   function saveContact(contactData) {
@@ -173,7 +177,7 @@ export default function ContactDialog({
         onClick={onClose}
         className={`${buttonClassName} border border-slate-300 text-slate-700 hover:bg-slate-50`}
       >
-        {isFormMode ? "Cancel" : "Close"}
+        {isFormMode ? "Cancelar" : "Cerrar"}
       </button>
       {isFormMode &&
         !typesQuery.isPending &&
@@ -185,7 +189,7 @@ export default function ContactDialog({
             disabled={isPending}
             className={`${buttonClassName} bg-primary text-white hover:bg-primary/90`}
           >
-            {isPending ? "Saving..." : mode === "create" ? "Create" : "Save"}
+            {isPending ? "Guardando..." : mode === "create" ? "Crear" : "Guardar"}
           </button>
         )}
       {mode === "delete" && (
@@ -195,7 +199,7 @@ export default function ContactDialog({
           disabled={isPending}
           className={`${buttonClassName} bg-red-600 text-white hover:bg-red-700`}
         >
-          {isPending ? "Deleting..." : "Deactivate contact"}
+          {isPending ? "Desactivando..." : "Desactivar contacto"}
         </button>
       )}
       {mode === "permanent-delete" && (
@@ -205,7 +209,7 @@ export default function ContactDialog({
           disabled={isPending}
           className={`${buttonClassName} bg-red-600 text-white hover:bg-red-700`}
         >
-          {isPending ? "Deleting..." : "Delete permanently"}
+          {isPending ? "Eliminando..." : "Eliminar definitivamente"}
         </button>
       )}
     </>
@@ -220,11 +224,11 @@ export default function ContactDialog({
       size={isFormMode ? "lg" : "md"}
     >
       {isFormMode && typesQuery.isPending && (
-        <p className="text-sm text-slate-600">Loading contact types...</p>
+        <p className="text-sm text-slate-600">Cargando tipos de contacto...</p>
       )}
       {isFormMode && typesQuery.isError && (
         <p role="alert" className="text-sm text-red-700">
-          Failed to load contact types: {getErrorMessage(typesQuery.error)}
+          No se pudieron cargar los tipos de contacto: {getErrorMessage(typesQuery.error)}
         </p>
       )}
       {isFormMode &&
@@ -232,8 +236,8 @@ export default function ContactDialog({
         !typesQuery.isError &&
         typesQuery.data.data.length === 0 && (
           <p role="alert" className="text-sm text-red-700">
-            No contact types are available. Add contact types before saving a
-            contact.
+            No hay tipos de contacto disponibles. Configura los tipos antes de
+            guardar un contacto.
           </p>
         )}
       {isFormMode &&
@@ -251,22 +255,22 @@ export default function ContactDialog({
       {mode === "delete" && (
         <div className="space-y-2 text-sm text-slate-700">
           <p>
-            Deactivate {contact.first_name} {contact.last_name}?
+            ¿Desactivar a {contact.first_name} {contact.last_name}?
           </p>
           <p className="text-slate-500">
-            The contact will be hidden from the active list, but its data will
-            not be permanently deleted.
+            El contacto se ocultará de la lista activa, pero sus datos no se
+            eliminarán definitivamente.
           </p>
         </div>
       )}
       {mode === "permanent-delete" && (
         <div className="space-y-2 text-sm text-slate-700">
           <p>
-            Permanently delete {contact.first_name} {contact.last_name}?
+            ¿Eliminar definitivamente a {contact.first_name} {contact.last_name}?
           </p>
           <p className="text-red-700">
-            This cannot be undone. The contact, its phones, emails and type
-            assignments will be permanently deleted.
+            Esta acción no se puede deshacer. Se eliminarán permanentemente el
+            contacto, sus teléfonos, correos y tipos asociados.
           </p>
         </div>
       )}

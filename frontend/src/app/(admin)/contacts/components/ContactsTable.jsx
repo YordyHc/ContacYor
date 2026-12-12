@@ -5,27 +5,27 @@ const columns = [
   { key: "dni", label: "DNI" },
   {
     key: "name",
-    label: "Name",
+    label: "Nombre",
     render: (contact) => `${contact.first_name} ${contact.last_name}`,
   },
   {
     key: "phones",
-    label: "Phones",
+    label: "Teléfonos",
     render: (contact) => contact.phones.map(({ phone }) => phone).join(", "),
   },
   {
     key: "emails",
-    label: "Emails",
+    label: "Correos electrónicos",
     render: (contact) => contact.emails.map(({ email }) => email).join(", "),
   },
   {
     key: "types",
-    label: "Types",
+    label: "Tipos",
     render: (contact) => contact.types.map(({ name }) => name).join(", "),
   },
   {
     key: "status",
-    label: "Status",
+    label: "Estado",
     render: (contact) => (
       <span
         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -34,7 +34,7 @@ const columns = [
             : "bg-slate-100 text-slate-600"
         }`}
       >
-        {contact.is_active ? "Active" : "Inactive"}
+        {contact.is_active ? "Activo" : "Inactivo"}
       </span>
     ),
   },
@@ -52,19 +52,19 @@ export default function ContactsTable({
   const defaultActions = [
     {
       key: "details",
-      label: "View details",
+      label: "Ver detalles",
       icon: <FiEye aria-hidden="true" />,
       onClick: onView,
     },
     {
       key: "edit",
-      label: "Edit contact",
+      label: "Editar contacto",
       icon: <FiEdit2 aria-hidden="true" />,
       onClick: onEdit,
     },
     {
       key: "delete",
-      label: "Delete contact",
+      label: "Eliminar contacto",
       icon: <FiTrash2 aria-hidden="true" />,
       onClick: onDelete,
       variant: "danger",

@@ -30,7 +30,7 @@ export default function Table({
                 scope="col"
                 className="whitespace-nowrap px-4 py-3 text-right font-semibold"
               >
-                Actions
+                Acciones
               </th>
             )}
           </tr>

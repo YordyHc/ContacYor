@@ -24,13 +24,13 @@ export default function Sidebar() {
         </p>
         <ul className="flex gap-2 md:flex-col">
           <SidebarItem href="/contacts" icon="contacts">
-            Contacts
+            Contactos
           </SidebarItem>
-          <SidebarItem href="/contacts/trash" icon="trash">
+          <SidebarItem href="/trash" icon="trash">
             Papelera
           </SidebarItem>
           <SidebarItem href="/users" icon="users">
-            Users
+            Usuarios
           </SidebarItem>
         </ul>
       </nav>

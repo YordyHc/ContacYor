@@ -1,5 +1,5 @@
 import AdminPageHeader from "../components/AdminPageHeader";
 
 export default function UsersPage() {
-  return <AdminPageHeader title="Users" />;
+  return <AdminPageHeader title="Usuarios" />;
 }
