@@ -62,7 +62,7 @@ export default function UsersList() {
         </p>
       ) : data.data.length > 0 ? (
         <>
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1">
             {data.data.map((user) => (
               <Card key={user.id}>
                 <h2 className="text-base font-semibold text-slate-900">
@@ -83,7 +83,7 @@ export default function UsersList() {
               </Card>
             ))}
           </div>
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <Table
               data={data.data}
               columns={columns}

@@ -29,13 +29,10 @@ export default function ContactsList() {
   const [photoUploadMessage, setPhotoUploadMessage] = useState("");
   const { data, error, isError, isPending } = useContacts({ page });
   const closeDialog = useCallback(() => setActiveDialog(null), []);
-  const openDialog = useCallback(
-    (mode, contact = null) => {
-      setPhotoUploadMessage("");
-      setActiveDialog({ mode, contact });
-    },
-    [],
-  );
+  const openDialog = useCallback((mode, contact = null) => {
+    setPhotoUploadMessage("");
+    setActiveDialog({ mode, contact });
+  }, []);
   const handleDeactivated = useCallback(() => {
     if (data && page > 1 && data.data.length === 1) {
       setPage((currentPage) => Math.max(1, currentPage - 1));
@@ -52,7 +49,6 @@ export default function ContactsList() {
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <FiTrash2 aria-hidden="true" />
-          Papelera
         </Link>
         <button
           type="button"
@@ -85,7 +81,7 @@ export default function ContactsList() {
         <>
           {data.data.length > 0 ? (
             <>
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1">
                 {data.data.map((contact) => (
                   <ContactCard
                     key={contact.id}
@@ -120,7 +116,7 @@ export default function ContactsList() {
                   />
                 ))}
               </div>
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <ContactsTable
                   contacts={data.data}
                   currentPage={data.meta.current_page}

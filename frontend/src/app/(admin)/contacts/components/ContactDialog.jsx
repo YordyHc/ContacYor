@@ -134,7 +134,7 @@ function ContactDetails({ contact }) {
           </div>
           <div>
             <dt className="text-xs font-semibold uppercase text-slate-500">
-              Correos electrónicos
+              Correos
             </dt>
             <dd className="mt-1 break-all text-sm text-slate-900">
               {contact.emails.length > 0
@@ -219,8 +219,7 @@ export default function ContactDialog({
         : mode === "permanent-delete"
           ? permanentDeleteMutation
           : deactivateMutation;
-  const isPending =
-    activeMutation.isPending || uploadPhotoMutation.isPending;
+  const isPending = activeMutation.isPending || uploadPhotoMutation.isPending;
 
   const titles = {
     create: "Agregar contacto",
@@ -241,7 +240,9 @@ export default function ContactDialog({
 
         if (photo) {
           if (!createdContact?.id) {
-            onPhotoUploadError?.(new Error("No se recibió el ID del contacto."));
+            onPhotoUploadError?.(
+              new Error("No se recibió el ID del contacto."),
+            );
             onClose();
             return;
           }
@@ -322,7 +323,11 @@ export default function ContactDialog({
             disabled={isPending}
             className={`${buttonClassName} bg-primary text-white hover:bg-primary/90`}
           >
-            {isPending ? "Guardando..." : mode === "create" ? "Crear" : "Guardar"}
+            {isPending
+              ? "Guardando..."
+              : mode === "create"
+                ? "Crear"
+                : "Guardar"}
           </button>
         )}
       {mode === "delete" && (
@@ -361,7 +366,8 @@ export default function ContactDialog({
       )}
       {isFormMode && typesQuery.isError && (
         <p role="alert" className="text-sm text-red-700">
-          No se pudieron cargar los tipos de contacto: {getErrorMessage(typesQuery.error)}
+          No se pudieron cargar los tipos de contacto:{" "}
+          {getErrorMessage(typesQuery.error)}
         </p>
       )}
       {isFormMode &&
@@ -399,7 +405,8 @@ export default function ContactDialog({
       {mode === "permanent-delete" && (
         <div className="space-y-2 text-sm text-slate-700">
           <p>
-            ¿Eliminar definitivamente a {contact.first_name} {contact.last_name}?
+            ¿Eliminar definitivamente a {contact.first_name} {contact.last_name}
+            ?
           </p>
           <p className="text-red-700">
             Esta acción no se puede deshacer. Se eliminarán permanentemente el

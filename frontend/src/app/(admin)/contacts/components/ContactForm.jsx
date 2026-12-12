@@ -248,9 +248,7 @@ export default function ContactForm({ contact, types, isPending, onSubmit }) {
           }`}
         >
           <div>
-            <p className={labelClassName}>
-              Foto del contacto
-            </p>
+            <p className={labelClassName}>Foto del contacto</p>
             <p className="mt-1 text-xs text-slate-500">
               Arrastra aquí o selecciónala desde tu dispositivo.
             </p>
@@ -403,7 +401,7 @@ export default function ContactForm({ contact, types, isPending, onSubmit }) {
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-semibold text-slate-900">
-          Correos electrónicos
+          Correos
         </legend>
         {form.emails.map((email, index) => (
           <div

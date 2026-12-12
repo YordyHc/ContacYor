@@ -91,7 +91,7 @@ export default function TrashContactsList() {
         <>
           {data.data.length > 0 ? (
             <>
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1">
                 {data.data.map((contact) => (
                   <ContactCard
                     key={contact.id}
@@ -100,7 +100,7 @@ export default function TrashContactsList() {
                   />
                 ))}
               </div>
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <ContactsTable
                   contacts={data.data}
                   currentPage={data.meta.current_page}

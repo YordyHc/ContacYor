@@ -28,7 +28,7 @@ export default function Table({
             {actions.length > 0 && (
               <th
                 scope="col"
-                className="whitespace-nowrap px-4 py-3 text-right font-semibold"
+                className="whitespace-nowrap px-4 py-3 text-center font-semibold"
               >
                 Acciones
               </th>
@@ -53,7 +53,7 @@ export default function Table({
               ))}
               {actions.length > 0 && (
                 <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-1">
+                  <div className="flex items-center justify-center gap-1">
                     {actions.map((action) => (
                       <button
                         key={action.key}

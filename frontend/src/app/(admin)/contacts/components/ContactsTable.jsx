@@ -15,28 +15,13 @@ const columns = [
   },
   {
     key: "emails",
-    label: "Correos electrónicos",
+    label: "Correos",
     render: (contact) => contact.emails.map(({ email }) => email).join(", "),
   },
   {
     key: "types",
     label: "Tipos",
     render: (contact) => contact.types.map(({ name }) => name).join(", "),
-  },
-  {
-    key: "status",
-    label: "Estado",
-    render: (contact) => (
-      <span
-        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-          contact.is_active
-            ? "bg-emerald-50 text-emerald-700"
-            : "bg-slate-100 text-slate-600"
-        }`}
-      >
-        {contact.is_active ? "Activo" : "Inactivo"}
-      </span>
-    ),
   },
 ];
 
