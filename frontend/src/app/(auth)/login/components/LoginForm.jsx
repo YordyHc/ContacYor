@@ -4,10 +4,7 @@ import { useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { SubmitButton } from "@/components/Button";
-import {
-  EmailInput,
-  PasswordInput,
-} from "@/components/Inputs";
+import { EmailInput, PasswordInput } from "@/components/Inputs";
 import { useLogin } from "@/hooks/QueryAuth";
 
 function getLoginErrorMessage(error) {
@@ -57,12 +54,13 @@ export default function LoginForm() {
     );
   }
 
-  const errorMessage = validationMessage
-    || (loginMutation.error && getLoginErrorMessage(loginMutation.error));
+  const errorMessage =
+    validationMessage ||
+    (loginMutation.error && getLoginErrorMessage(loginMutation.error));
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-[420px]" noValidate>
-      <h1 className="mb-10 text-[36px] font-semibold tracking-[-0.04em] text-slate-950">
+      <h1 className="mb-6 text-[32px] font-semibold tracking-[-0.04em] text-slate-950">
         Sign in
       </h1>
 
@@ -78,7 +76,7 @@ export default function LoginForm() {
         autoComplete="email"
         required
         placeholder="Email"
-        className="mb-5 h-14 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
+        className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
       />
 
       <label
@@ -93,7 +91,7 @@ export default function LoginForm() {
         autoComplete="current-password"
         required
         placeholder="Password"
-        className="mb-6 h-14 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
+        className="mb-3 h-10 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
       />
 
       <SubmitButton
