@@ -29,6 +29,7 @@ Route::middleware([
     Route::get('/contacts', [ContactController::class, 'index']);
     Route::get('/contacts/{id}', [ContactController::class, 'show'])->whereNumber('id');
     Route::post('/contacts', [ContactController::class, 'store']);
+    Route::post('/contacts/{id}/photo', [ContactController::class, 'uploadPhoto'])->whereNumber('id');
     Route::patch('/contacts/{id}', [ContactController::class, 'update'])->whereNumber('id');
     Route::patch('/contacts/{id}/activate', [ContactController::class, 'activate'])->whereNumber('id');
     Route::delete('/contacts/{id}', [ContactController::class, 'deactivate'])->whereNumber('id');

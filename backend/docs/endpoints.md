@@ -188,6 +188,7 @@ Respuesta `200`:
     "first_name": "Ana",
     "last_name": "Perez",
     "photo_path": null,
+    "photo_url": null,
     "is_active": true,
     "phones": [
         {
@@ -327,10 +328,33 @@ Restricciones:
 - `dni`: obligatorio, exactamente 8 digitos y unico.
 - `first_name`: obligatorio, texto, maximo 100 caracteres.
 - `last_name`: obligatorio, texto, maximo 150 caracteres.
-- `photo_path`: opcional, texto nullable, maximo 255 caracteres.
 - `is_active`: opcional, booleano.
 - `phones` y `emails`: debe enviarse al menos un telefono o un correo; cada telefono requiere `phone` y cada correo debe ser valido.
 - `types`: obligatorio, arreglo con al menos un ID existente en `contact_types`.
+
+La foto se carga por separado mediante `POST /api/contacts/{id}/photo`, usando `multipart/form-data` y el campo `photo`. Esto crea o reemplaza la foto actual; `photo_path` no se puede asignar desde las operaciones de crear o actualizar contacto.
+
+Restricciones de la foto:
+
+- Formatos: JPG/JPEG, PNG o WebP.
+- Tamano: entre 1 KB y 5 MB.
+- Dimensiones: entre 100×100 y 4096×4096 pixeles.
+- La imagen se guarda en `storage/app/public/contacts`; la respuesta incluye la ruta `photo_path` y la URL publica `photo_url`.
+
+Ejemplo:
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/contacts/1/photo \
+  -H "Origin: http://localhost:3000" \
+  -b cookies.txt \
+  -F "photo=@C:/imagenes/contacto.jpg"
+```
+
+La respuesta `200` devuelve el contacto actualizado. Para que la URL publica funcione, crea el enlace de almacenamiento una vez desde `backend/`:
+
+```bash
+php artisan storage:link
+```
 
 ### PATCH /api/contacts/{id}
 

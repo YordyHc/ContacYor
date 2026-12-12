@@ -20,6 +20,9 @@ class ContactResource extends JsonResource
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
             'photo_path' => $this->photo_path,
+            'photo_url' => $this->photo_path === null
+                ? null
+                : asset('storage/'.$this->photo_path),
             'is_active' => $this->is_active,
             'phones' => $this->whenLoaded('phones', fn () => $this->phones->map(fn ($phone) => [
                 'id' => $phone->id,

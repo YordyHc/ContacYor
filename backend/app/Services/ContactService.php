@@ -4,7 +4,12 @@ namespace App\Services;
 
 use App\Models\Contact;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class ContactService
 {
@@ -92,9 +97,38 @@ class ContactService
 
     public function deletePermanently(int $id): void
     {
-        DB::transaction(function () use ($id): void {
-            Contact::withTrashed()->findOrFail($id)->forceDelete();
+        $photoPath = DB::transaction(function () use ($id): ?string {
+            $contact = Contact::withTrashed()->findOrFail($id);
+            $photoPath = $contact->photo_path;
+            $contact->forceDelete();
+
+            return $photoPath;
         });
+
+        $this->deleteStoredPhoto($photoPath);
+    }
+
+    public function updatePhoto(int $id, UploadedFile $photo): Contact
+    {
+        $contact = $this->findById($id);
+        $oldPhotoPath = $contact->photo_path;
+        $newPhotoPath = $photo->store('contacts', 'public');
+
+        if ($newPhotoPath === false) {
+            throw new RuntimeException('No se pudo guardar la imagen del contacto.');
+        }
+
+        try {
+            $contact->fill(['photo_path' => $newPhotoPath])->saveOrFail();
+        } catch (Throwable $exception) {
+            $this->deleteStoredPhoto($newPhotoPath);
+            throw $exception;
+        }
+
+        $updatedContact = $this->findById($id);
+        $this->deleteStoredPhoto($oldPhotoPath);
+
+        return $updatedContact;
     }
 
     /**
@@ -123,5 +157,18 @@ class ContactService
 
             return $contact->load(['phones', 'emails', 'types']);
         });
+    }
+
+    private function deleteStoredPhoto(?string $path): void
+    {
+        if ($path === null || ! str_starts_with($path, 'contacts/') || str_contains($path, '..')) {
+            return;
+        }
+
+        if (! Storage::disk('public')->delete($path)) {
+            Log::warning('No se pudo eliminar una foto de contacto del almacenamiento público.', [
+                'path' => $path,
+            ]);
+        }
     }
 }

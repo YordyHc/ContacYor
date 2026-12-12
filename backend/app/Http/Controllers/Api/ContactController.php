@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Contact\StoreContactRequest;
 use App\Http\Requests\Contact\UpdateContactRequest;
+use App\Http\Requests\Contact\UploadContactPhotoRequest;
 use App\Http\Resources\Contact\ContactResource;
 use App\Models\User;
 use App\Services\ContactService;
@@ -49,6 +50,16 @@ class ContactController extends Controller
     public function show(int $id, ContactService $contactService): JsonResponse
     {
         return ContactResource::make($contactService->findById($id))->response();
+    }
+
+    public function uploadPhoto(
+        UploadContactPhotoRequest $request,
+        int $id,
+        ContactService $contactService,
+    ): JsonResponse {
+        $contact = $contactService->updatePhoto($id, $request->file('photo'));
+
+        return ContactResource::make($contact)->response();
     }
 
     public function update(
