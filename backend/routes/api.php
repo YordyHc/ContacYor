@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ContactController;
+use App\Http\Controllers\Api\ContactTypeController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Middleware\AuthenticateWithTokenCookie;
 use App\Http\Middleware\EnsureTrustedOrigin;
@@ -24,6 +25,7 @@ Route::middleware([
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('/users', [UserController::class, 'index'])->can('viewAny', User::class);
     Route::post('/users', [UserController::class, 'store'])->can('create', User::class);
+    Route::get('/contact-types', [ContactTypeController::class, 'index']);
     Route::get('/contacts', [ContactController::class, 'index']);
     Route::get('/contacts/{id}', [ContactController::class, 'show'])->whereNumber('id');
     Route::post('/contacts', [ContactController::class, 'store']);

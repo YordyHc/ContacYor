@@ -7,11 +7,11 @@
 - Base de datos de la aplicación: PostgreSQL mediante la conexión `pgsql` de Laravel.
 - Laravel Pint está entre las dependencias de desarrollo. El backend no incluye Vite ni recursos frontend.
 
-El backend está en una etapa inicial: existen los modelos `User`, `Contact`, `ContactPhones`, `ContactEmails` y `ContactTypes`, además del controlador base y el proveedor de servicios, pero no hay controladores de dominio, servicios ni recursos API implementados. No trates directorios vacíos como patrones ya adoptados.
+El backend incluye controladores API para autenticación, usuarios, contactos y tipos de contacto; recursos API para usuarios, contactos y tipos de contacto; y un servicio de dominio para contactos. No trates directorios vacíos como patrones ya adoptados.
 
 ## Organización y convenciones observadas
 
-- `routes/api.php`: rutas API; actualmente solo `GET /user`, que requiere `auth:sanctum`.
+- `routes/api.php`: rutas API de autenticación, usuarios, contactos y tipos de contacto; las rutas protegidas requieren `auth:sanctum`.
 - `bootstrap/app.php`: registra rutas API/consola y `/up`; las excepciones para rutas `api/*` se devuelven como JSON.
 - `app/Models/User.php`: modelo Eloquent autenticable, con `HasFactory` y `Notifiable`, asignación masiva mediante el atributo `#[Fillable]`, ocultación mediante `#[Hidden]` y contraseña con cast `hashed`.
 - `database/migrations/`, `database/factories/` y `database/seeders/`: esquema, fábricas y datos iniciales.

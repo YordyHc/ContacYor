@@ -4,9 +4,9 @@
 
 - Next.js 16.5.1, React 19.3.1 y TypeScript `^5`; TanStack Query y Axios.
 - App Router en `src/app/`. `/login` renderiza `LoginPage`; `/`, `/contacts` y `/admin` renderizan `ContactsPage`; `/users` renderiza `UsersPage`. Todas las rutas de `(admin)` usan el layout que verifica la sesión con `useCurrentUser`.
-- `LoginPage` renderiza un formulario conectado a la mutación `useLogin`; Contacts y Users solo muestran sus títulos. El layout admin contiene el sidebar y su acción de logout. No activar estilos ni apariencia de UI todavía.
+- `LoginPage` renderiza un formulario conectado a la mutación `useLogin`; Contacts usa TanStack Query para listar contactos, una tabla reutilizable con paginación y modales para las operaciones de contactos. Users aún solo muestra su título. El layout admin contiene el sidebar y su acción de logout.
 - Código organizado en `src/components/`, `src/hooks/`, `src/services/` y `src/lib/`. El alias `@/*` apunta a `src/*`.
-- `QueryProvider` en el layout raíz proporciona TanStack Query. La autenticación ya consume su hook; los hooks y servicios de contactos aún no están conectados a componentes.
+- `QueryProvider` en el layout raíz proporciona TanStack Query. La autenticación y las operaciones de contactos consumen sus hooks. El frontend consulta `GET /api/contact-types` para poblar los formularios de contacto.
 
 ## API
 

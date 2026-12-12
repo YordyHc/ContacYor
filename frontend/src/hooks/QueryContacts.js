@@ -6,6 +6,7 @@ import {
   deleteContactPermanently,
   getContactById,
   getContacts,
+  getContactTypes,
   updateContact,
 } from "../services/ServicesContact";
 
@@ -15,6 +16,7 @@ export const contactKeys = {
   list: (params) => [...contactKeys.lists(), params],
   details: () => [...contactKeys.all, "detail"],
   detail: (contactId) => [...contactKeys.details(), contactId],
+  types: () => [...contactKeys.all, "types"],
 };
 
 function updateContactCache(queryClient, contactId, contact) {
@@ -26,6 +28,14 @@ export function useContacts(params = {}) {
   return useQuery({
     queryKey: contactKeys.list(params),
     queryFn: () => getContacts(params),
+  });
+}
+
+export function useContactTypes({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: contactKeys.types(),
+    queryFn: getContactTypes,
+    enabled,
   });
 }
 

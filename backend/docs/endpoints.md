@@ -156,6 +156,29 @@ Respuesta `200`: coleccion paginada de Laravel con los campos permitidos. Respon
 
 Todas las rutas de contactos requieren autenticacion.
 
+### GET /api/contact-types
+
+Devuelve los tipos de contacto disponibles, ordenados por nombre. Los IDs se usan en el campo `types` al crear o actualizar un contacto.
+
+```bash
+curl -i http://127.0.0.1:8000/api/contact-types \
+  -b cookies.txt
+```
+
+Respuesta `200`:
+
+```json
+{
+    "data": [
+        {
+            "id": 1,
+            "name": "Cliente",
+            "description": "Persona o empresa que recibe productos o servicios."
+        }
+    ]
+}
+```
+
 ### Forma de un contacto
 
 ```json

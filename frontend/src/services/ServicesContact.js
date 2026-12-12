@@ -9,6 +9,10 @@ export function getContacts(params = {}) {
   return getRequest("contacts", { params });
 }
 
+export function getContactTypes() {
+  return getRequest("contact-types");
+}
+
 export function getContactById(contactId) {
   return getRequest(`contacts/${contactId}`);
 }
