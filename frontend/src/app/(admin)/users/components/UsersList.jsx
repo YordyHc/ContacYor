@@ -4,6 +4,8 @@ import { useState } from "react";
 import Pagination from "@/components/Pagination";
 import Table from "@/components/Table";
 import { useUsers } from "@/hooks/QueryUsers";
+import { FiUserPlus } from "react-icons/fi";
+import UserDialog from "./UserDialog";
 
 const columns = [
   { key: "name", label: "Nombre" },
@@ -31,46 +33,57 @@ function getErrorMessage(error) {
 
 export default function UsersList() {
   const [page, setPage] = useState(1);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const { data, error, isError, isPending } = useUsers({ page });
-
-  if (isPending) {
-    return (
-      <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
-        Cargando usuarios...
-      </p>
-    );
-  }
-
-  if (isError) {
-    return (
-      <p
-        role="alert"
-        className="rounded-lg border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700"
-      >
-        {getErrorMessage(error)}
-      </p>
-    );
-  }
 
   return (
     <section className="space-y-5">
-      {data.data.length > 0 ? (
-        <Table
-          data={data.data}
-          columns={columns}
-          currentPage={data.meta.current_page}
-          perPage={data.meta.per_page}
-        />
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setIsCreateDialogOpen(true)}
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          <FiUserPlus aria-hidden="true" />
+          Crear usuario
+        </button>
+      </div>
+      {isPending ? (
+        <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
+          Cargando usuarios...
+        </p>
+      ) : isError ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700"
+        >
+          {getErrorMessage(error)}
+        </p>
+      ) : data.data.length > 0 ? (
+        <>
+          <Table
+            data={data.data}
+            columns={columns}
+            currentPage={data.meta.current_page}
+            perPage={data.meta.per_page}
+          />
+          {data.meta.last_page > 1 && (
+            <Pagination
+              currentPage={data.meta.current_page}
+              lastPage={data.meta.last_page}
+              onPageChange={setPage}
+            />
+          )}
+        </>
       ) : (
         <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
           No hay usuarios registrados.
         </p>
       )}
-      {data.meta.last_page > 1 && (
-        <Pagination
-          currentPage={data.meta.current_page}
-          lastPage={data.meta.last_page}
-          onPageChange={setPage}
+      {isCreateDialogOpen && (
+        <UserDialog
+          onClose={() => setIsCreateDialogOpen(false)}
+          onCreated={() => setPage(1)}
         />
       )}
     </section>

@@ -2,7 +2,7 @@ import SidebarButton from "./SidebarButton";
 import SidebarItem from "./SidebarItem";
 import Image from "next/image";
 
-export default function Sidebar() {
+export default function Sidebar({ isAdmin }) {
   return (
     <aside className="border-b border-slate-200 bg-white px-3 py-3 shadow-[0_8px_30px_rgba(15,23,42,0.04)] md:flex md:sticky md:top-0 md:h-svh md:w-72 md:flex-col md:border-b-0 md:border-r md:px-5 md:py-6">
       <div className="flex items-center justify-between md:block">
@@ -29,9 +29,11 @@ export default function Sidebar() {
           <SidebarItem href="/trash" icon="trash">
             Papelera
           </SidebarItem>
-          <SidebarItem href="/users" icon="users">
-            Usuarios
-          </SidebarItem>
+          {isAdmin && (
+            <SidebarItem href="/users" icon="users">
+              Usuarios
+            </SidebarItem>
+          )}
         </ul>
       </nav>
       <div className="mt-3 border-t border-slate-100 pt-3 md:mt-auto md:border-t md:pt-4">

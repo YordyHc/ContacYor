@@ -30,7 +30,7 @@ class AuthController extends Controller
         $token = $user->createToken('web-session');
 
         return response()
-            ->json(['user' => $user])
+            ->json(['user' => $user->load('role')])
             ->withCookie(AuthenticationCookie::make($token->plainTextToken));
     }
 
