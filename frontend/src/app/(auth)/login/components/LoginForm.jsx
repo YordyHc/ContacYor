@@ -61,30 +61,60 @@ export default function LoginForm() {
     || (loginMutation.error && getLoginErrorMessage(loginMutation.error));
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="login-email">Correo electrónico</label>
+    <form onSubmit={handleSubmit} className="w-full max-w-[420px]" noValidate>
+      <h1 className="mb-10 text-[36px] font-semibold tracking-[-0.04em] text-slate-950">
+        Sign in
+      </h1>
+
+      <label
+        htmlFor="login-email"
+        className="mb-2 block text-sm font-medium text-slate-700"
+      >
+        Email
+      </label>
       <EmailInput
         id="login-email"
         name="email"
         autoComplete="email"
         required
+        placeholder="Email"
+        className="mb-5 h-14 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
       />
 
-      <label htmlFor="login-password">Contraseña</label>
+      <label
+        htmlFor="login-password"
+        className="mb-2 block text-sm font-medium text-slate-700"
+      >
+        Password
+      </label>
       <PasswordInput
         id="login-password"
         name="password"
         autoComplete="current-password"
         required
+        placeholder="Password"
+        className="mb-6 h-14 w-full rounded-2xl border border-transparent bg-slate-100 px-5 text-[15px] text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1704f6] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#1704f6]/10"
       />
 
-      <SubmitButton disabled={loginMutation.isPending}>
-        {loginMutation.isPending ? "Iniciando sesión..." : "Iniciar sesión"}
+      <SubmitButton
+        disabled={loginMutation.isPending}
+        className="h-14 w-full rounded-2xl bg-[#1704f6] text-[15px] font-semibold text-white transition hover:-translate-y-px hover:bg-[#1302d1] hover:shadow-[0_12px_24px_rgba(23,4,246,0.22)] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {loginMutation.isPending ? "Signing in..." : "Sign in"}
       </SubmitButton>
 
-      {errorMessage && <p role="alert">{errorMessage}</p>}
+      {errorMessage && (
+        <p
+          role="alert"
+          className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {errorMessage}
+        </p>
+      )}
       {loginMutation.isSuccess && (
-        <p role="status">Inicio de sesión exitoso.</p>
+        <p role="status" className="mt-4 text-sm text-slate-600">
+          Inicio de sesión exitoso.
+        </p>
       )}
     </form>
   );
