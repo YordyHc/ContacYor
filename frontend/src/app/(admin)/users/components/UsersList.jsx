@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Card from "@/components/Card";
 import Pagination from "@/components/Pagination";
 import Table from "@/components/Table";
 import { useUsers } from "@/hooks/QueryUsers";
@@ -61,12 +62,35 @@ export default function UsersList() {
         </p>
       ) : data.data.length > 0 ? (
         <>
-          <Table
-            data={data.data}
-            columns={columns}
-            currentPage={data.meta.current_page}
-            perPage={data.meta.per_page}
-          />
+          <div className="space-y-3">
+            {data.data.map((user) => (
+              <Card key={user.id}>
+                <h2 className="text-base font-semibold text-slate-900">
+                  {user.name}
+                </h2>
+                <dl className="mt-3 space-y-2 text-sm">
+                  <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2">
+                    <dt className="text-slate-500">Correo</dt>
+                    <dd className="break-all text-slate-800">{user.email}</dd>
+                  </div>
+                  <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2">
+                    <dt className="text-slate-500">Rol</dt>
+                    <dd className="break-words text-slate-800">
+                      {user.role ?? "Sin rol"}
+                    </dd>
+                  </div>
+                </dl>
+              </Card>
+            ))}
+          </div>
+          <div className="hidden md:block">
+            <Table
+              data={data.data}
+              columns={columns}
+              currentPage={data.meta.current_page}
+              perPage={data.meta.per_page}
+            />
+          </div>
           {data.meta.last_page > 1 && (
             <Pagination
               currentPage={data.meta.current_page}

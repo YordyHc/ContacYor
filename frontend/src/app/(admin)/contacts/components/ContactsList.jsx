@@ -4,7 +4,8 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import Pagination from "@/components/Pagination";
 import { useContacts } from "@/hooks/QueryContacts";
-import { FiTrash2 } from "react-icons/fi";
+import { FiEdit2, FiEye, FiTrash2 } from "react-icons/fi";
+import ContactCard from "./ContactCard";
 import ContactDialog from "./ContactDialog";
 import ContactsTable from "./ContactsTable";
 
@@ -83,14 +84,53 @@ export default function ContactsList() {
       ) : (
         <>
           {data.data.length > 0 ? (
-            <ContactsTable
-              contacts={data.data}
-              currentPage={data.meta.current_page}
-              perPage={data.meta.per_page}
-              onView={(contact) => openDialog("details", contact)}
-              onEdit={(contact) => openDialog("edit", contact)}
-              onDelete={(contact) => openDialog("delete", contact)}
-            />
+            <>
+              <div className="space-y-3">
+                {data.data.map((contact) => (
+                  <ContactCard
+                    key={contact.id}
+                    contact={contact}
+                    actions={[
+                      {
+                        key: "details",
+                        label: "Detalles",
+                        ariaLabel: `Ver detalles de ${contact.first_name} ${contact.last_name}`,
+                        icon: <FiEye aria-hidden="true" />,
+                        onClick: (selectedContact) =>
+                          openDialog("details", selectedContact),
+                      },
+                      {
+                        key: "edit",
+                        label: "Editar",
+                        ariaLabel: `Editar ${contact.first_name} ${contact.last_name}`,
+                        icon: <FiEdit2 aria-hidden="true" />,
+                        onClick: (selectedContact) =>
+                          openDialog("edit", selectedContact),
+                      },
+                      {
+                        key: "delete",
+                        label: "Eliminar",
+                        ariaLabel: `Eliminar ${contact.first_name} ${contact.last_name}`,
+                        icon: <FiTrash2 aria-hidden="true" />,
+                        onClick: (selectedContact) =>
+                          openDialog("delete", selectedContact),
+                        variant: "danger",
+                      },
+                    ]}
+                  />
+                ))}
+              </div>
+              <div className="hidden md:block">
+                <ContactsTable
+                  contacts={data.data}
+                  currentPage={data.meta.current_page}
+                  perPage={data.meta.per_page}
+                  onView={(contact) => openDialog("details", contact)}
+                  onEdit={(contact) => openDialog("edit", contact)}
+                  onDelete={(contact) => openDialog("delete", contact)}
+                />
+              </div>
+            </>
           ) : (
             <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
               No hay contactos registrados.

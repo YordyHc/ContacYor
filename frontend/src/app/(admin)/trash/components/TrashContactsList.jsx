@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import Pagination from "@/components/Pagination";
 import { useActivateContact, useContacts } from "@/hooks/QueryContacts";
 import { FiRotateCcw, FiTrash2 } from "react-icons/fi";
+import ContactCard from "../../contacts/components/ContactCard";
 import ContactDialog from "../../contacts/components/ContactDialog";
 import ContactsTable from "../../contacts/components/ContactsTable";
 
@@ -38,25 +39,29 @@ export default function TrashContactsList() {
       setPage((currentPage) => Math.max(1, currentPage - 1));
     }
   }, [data, page]);
+  const handleActivate = (contact) => {
+    activateMutation.reset();
+    activateMutation.mutate(contact.id, {
+      onSuccess: handleRemoved,
+    });
+  };
+  const handlePermanentDelete = (contact) => setContactToDelete(contact);
 
   const actions = [
     {
       key: "activate",
       label: "Activar contacto",
+      mobileLabel: "Activar",
       icon: <FiRotateCcw aria-hidden="true" />,
-      onClick: (contact) => {
-        activateMutation.reset();
-        activateMutation.mutate(contact.id, {
-          onSuccess: handleRemoved,
-        });
-      },
+      onClick: handleActivate,
       disabled: activateMutation.isPending,
     },
     {
       key: "permanent-delete",
       label: "Eliminar definitivamente",
+      mobileLabel: "Eliminar",
       icon: <FiTrash2 aria-hidden="true" />,
-      onClick: (contact) => setContactToDelete(contact),
+      onClick: handlePermanentDelete,
       variant: "danger",
     },
   ];
@@ -85,12 +90,25 @@ export default function TrashContactsList() {
       ) : (
         <>
           {data.data.length > 0 ? (
-            <ContactsTable
-              contacts={data.data}
-              currentPage={data.meta.current_page}
-              perPage={data.meta.per_page}
-              actions={actions}
-            />
+            <>
+              <div className="space-y-3">
+                {data.data.map((contact) => (
+                  <ContactCard
+                    key={contact.id}
+                    contact={contact}
+                    actions={actions}
+                  />
+                ))}
+              </div>
+              <div className="hidden md:block">
+                <ContactsTable
+                  contacts={data.data}
+                  currentPage={data.meta.current_page}
+                  perPage={data.meta.per_page}
+                  actions={actions}
+                />
+              </div>
+            </>
           ) : (
             <p className="rounded-lg border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-600">
               La papelera está vacía.
